@@ -10,7 +10,7 @@
 
 We had 7 plugins on this hook. 6 never executed. This is what we learned, how we audited all 23 hooks, and the orchestrator pattern we built to route around the limitation.
 
-- **Upstream Issue**: [to be filed]
+- **Upstream Issue**: [#64714](https://github.com/NousResearch/hermes-agent/issues/64714)
 - **Our fix**: output-orchestrator (52 tests, ~17ms)
 
 ---
@@ -145,7 +145,7 @@ This is a workaround, not a community solution. Two patterns from it that might 
 
 我们在这个 hook 上注册了 7 个插件。6 个从未执行。本文记录排查过程、全部 23 hook 审计，以及我们怎么绕过去的。
 
-- **上游 Issue**：[待提交]
+- **上游 Issue**：[#64714](https://github.com/NousResearch/hermes-agent/issues/64714)
 - **我们的方案**：output-orchestrator（52 测试，~17ms）
 
 ---
