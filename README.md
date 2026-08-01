@@ -2,6 +2,10 @@
 
 ## 目录
 
+### 检索 & 语义分块
+
+- [Semantic Chunking：标题硬切 → 语义合并 → 标题链前缀](articles/semantic-chunking-methodology.md)——1600 查询评测 MRR@5 0.374→0.463（+23.8%），诚实的失败地图（2 条实测 + 3 条设计死路）
+
 ### 系统提示工程
 
 - [Progressive Disclosure：系统提示从 239KB 压缩到 34KB](articles/progressive-disclosure.md)——三层渐进式披露 + Governance Decay Guard，97.5% 缓存命中，零约束丢失
