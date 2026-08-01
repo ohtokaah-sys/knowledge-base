@@ -1,6 +1,6 @@
 # 第十人审计报告：hermes-hook-system-analysis.md
 
-> 审计对象：`/home/ohtok/knowledge-base/articles/hermes-hook-system-analysis.md`
+> 审计对象：`articles/hermes-hook-system-analysis.md`
 > 审计日期：2026-07-15
 > 审计方法：逐节点挑战 + 上游源码对照验证 + 隐私扫描
 
@@ -131,9 +131,9 @@
 
 ### 通过项 ✅
 
-- ✅ 无真实姓名（"杨旸"/"保和"等未出现）
+- ✅ 无真实姓名（人名未出现）
 - ✅ 无邮箱地址
-- ✅ 无 GitHub 用户名（ohtokaah-sys 未出现）
+- ✅ 无 GitHub 用户名（未出现任何用户名）
 - ✅ 无 IP 地址
 - ✅ 无实际文件路径（仅"plugins.py"、"turn_finalizer.py"两个核心源码文件引用）
 - ✅ 无 API key / token
