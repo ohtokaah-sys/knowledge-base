@@ -2,6 +2,10 @@
 
 ## 目录
 
+### 隐私审计
+
+- [Open-Source Release Privacy Audit：开源发布隐私审计方法论](articles/open-source-privacy-audit-methodology.md)——机械正则 + LLM 语义双轨审计、git 历史盲区与孤儿分支重建、案例全杀原则（2026-08-06 双仓库实战沉淀）
+
 ### 检索 & 语义分块
 
 - [Semantic Chunking：标题硬切 → 语义合并 → 标题链前缀](articles/semantic-chunking-methodology.md)——1600 查询评测 MRR@5 0.374→0.463（+23.8%），诚实的失败地图（2 条实测 + 3 条设计死路）
