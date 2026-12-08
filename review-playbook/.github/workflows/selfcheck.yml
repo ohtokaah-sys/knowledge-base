@@ -1,0 +1,25 @@
+name: selfcheck
+on:
+  push:
+  pull_request:
+jobs:
+  check:
+    name: doc selfcheck (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: generated tables match their sources
+        run: python tools/gen_tables.py . --check
+      - name: consistency check
+        run: python tools/doc_consistency_check.py .
+        # 本地等价命令：
+        #   linux/macos: python3 tools/doc_consistency_check.py .
+        #   windows:     python  tools/doc_consistency_check.py .
+        # 判据：FAIL=0（退出码 0）
