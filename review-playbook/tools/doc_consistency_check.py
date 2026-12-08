@@ -35,13 +35,18 @@ VERSION = 'v0.0'
 PROCESS_DOC = ('CHANGELOG',)
 
 
+SKIP_MD_DIRS = {"en", "__pycache__", ".git"}
+
+
 def collect(paths):
     md, py = [], []
     for p in paths:
         pp = Path(p)
         if pp.is_dir():
-            md += [str(x) for x in sorted(pp.rglob('*.md'))]
-            py += [str(x) for x in sorted(pp.rglob('*.py'))]
+            md += [str(x) for x in sorted(pp.rglob('*.md'))
+                   if not (set(x.relative_to(pp).parts) & SKIP_MD_DIRS)]
+            py += [str(x) for x in sorted(pp.rglob('*.py'))
+                   if not (set(x.relative_to(pp).parts) & SKIP_MD_DIRS)]
         elif pp.is_file():
             (md if pp.suffix == '.md' else py if pp.suffix == '.py' else md).append(str(pp))
     return sorted(md), sorted(py)

@@ -48,7 +48,7 @@ BEGIN = "<!-- gen:{name}:begin · 由 tools/gen_tables.py 从源渲染，勿手�
 END = "<!-- gen:{name}:end -->"
 
 SELF = "README.md"          # 目录表所在的文档本身不列进目录
-IGNORE_TOP = {"__pycache__", "maintenance", ".github"}
+IGNORE_TOP = {"__pycache__", "maintenance", ".github", "en"}
 # 顶层元文件：GitHub 约定位置的社区文件，不进「阅读主线」目录表（仍在 MANIFEST 里登记）
 IGNORE_FILES = {"LICENSE", "CITATION.cff", "CONTRIBUTING.md", "SECURITY.md",
                 "CODE_OF_CONDUCT.md", ".gitignore"}

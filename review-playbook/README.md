@@ -1,3 +1,86 @@
+# Design & Code Review Capability Playbook — public reading edition
+
+**v2.5 · 2026-12-08** ｜ [中文版 ↓](#方案设计与代码审查能力构建手册公开阅读版) ｜ English chapters: [`en/`](en/00-overview.md)
+
+## What this is
+
+A reusable set of methods and criteria that answers one question: how do you keep a design from failing structurally, code from shipping sick, and a mechanism from failing silently?
+
+It is not about "more meetings, more reviewers". It is three engineering axioms:
+
+| Axiom | In one sentence | What you see when it fails |
+|---|---|---|
+| **Outsourced enforcement** | A rule that lives only in a prompt or a handbook is not a rule; it needs an enforcer independent of the executor (script, hook, CI, scheduler) | "It's in the guidelines", "everyone was trained" — and nobody was ever stopped |
+| **Evidence before claims** | The strength of a conclusion may not exceed the strength of its evidence; every "fixed" or "in force" must be reproducible with one command | "I think", "I remember", "should be fine" |
+| **Convergence on a stated criterion** | Define up front what "done reviewing" means: must-fix at zero, the rest logged, no new findings from the same family after two rounds | Round five still adds findings and nobody can say what is left |
+
+What follows is the quick reference for the criteria (full description and self-assessment in Chapter 00, Section 3). Score each item 0/1/2/3 — 0 absent, 1 on paper, 2 someone does it, 3 an enforcer plus records. A low total means you are still relying on people being careful.
+
+| # | Capability | Failure it prevents | When it fires | One-line test |
+|---|---|---|---|---|
+| 1 | Problem definition | Wrong direction | Before drafting | Can you separate symptom from root cause in one sentence |
+| 2 | Assumption table | Wrong direction | While drafting | Which number changes if this is false |
+| 3 | Architecture slicing | Wrong direction | Design phase | Borrow the structure, not the nouns |
+| 4 | Multi-lens review | Wrong direction | Design phase | Each conclusion challenged by at least two lenses |
+| 5 | Self-review | Implementation error | After writing | Checks form only (syntax, line counts, checklists) |
+| 6 | Parallel heterogeneous review | Implementation error | After writing | Reviewer and author come from different sources |
+| 7 | Internal tenth man | Implementation error | After writing | Challenges assumptions node by node, reads reasoning not conclusions |
+| 8 | External three-model audit | Implementation error | Before delivery | Mutually blind, reproducible blind test |
+| 9 | Three-way triage of findings | Implementation error | On receiving comments | Can it be backed by one command-line output |
+| 10 | Convergence criterion | Implementation error | After fixes | 🔴 at zero + the rest logged + no new same-family findings in two rounds |
+| 11 | Evidence grading | Wrong judgement | Reading material | Source reliability × content reliability |
+| 12 | Competing hypotheses | Wrong judgement | Multiple explanations | The one refuted by the fewest inconsistent facts |
+| 13 | Mechanism gates | Mechanism failure | Before an action | All five qualifications met before calling it a hard gate |
+| 14 | Replay calibration | Mechanism failure | Before going live | N triggers/day + mislabel rate ≤10% |
+| 15 | Observation-surface completeness | Mechanism failure | While running | Zero parses must yield "undetermined", never "pass" |
+| 16 | Postmortem and rollback | Mechanism failure | After an incident | Timeline → multi-layer root cause → behaviour pattern → fix list |
+
+One-line intuition: **review means replacing "I believe it" with "here is the command".**
+
+Scope in one paragraph: fourteen chapters — 00 overview, 01 design, 02 review pipeline, 03 code review, 04 evidence, 05 security and compliance, 06 hooks and gates, 07 verification, 08 runtime trust, 09 references, 10 known gaps, 11 rollout, 12 assets, 13 glossary. Each chapter answers one question; its tables can be used directly as checklists.
+
+## What this is not
+
+- **Not a tooling project.** The checker and templates are there so the criteria can be re-run mechanically; the tool is not the subject. Remove the tool and the method still stands.
+- **Not a compliance template, and not certification advice.** Chapter 05 is about asking the right compliance questions; it produces no compliance conclusion.
+- **Not a management handbook.** It deals with criteria and enforcement, not with office politics or performance reviews.
+- **No promises about results.** There are no effectiveness numbers here, and none will be invented; benefits must be verified by running the smallest closed loop in Chapter 11.
+- **Contains no organisational data, host information, credentials or personal material.** Template fields are blank; examples are abstract.
+
+## Prerequisites
+
+- You can read Markdown — every chapter is plain text and readable without any tooling.
+- Optional: Python 3.9+ to re-run the package self-check. Without it you lose the mechanical check, not the reading.
+- No third-party libraries, no network access. Every bundled script is standard library only.
+
+## Reading order
+
+| Time you have | Read | What you can do afterwards |
+|---|---|---|
+| 30 minutes | This page + Chapter 00 + Chapter 12 | Know which layers you are missing |
+| Half a day | 00 → 01 → 02 → 03 | Rewrite your team's review process once |
+| Two days | All chapters + one real review with the templates | Start a programme |
+| Implementation | Chapter 11 + Chapter 10 | Have a phased plan and a risk register |
+
+Always reworking designs → 01. Review comments you cannot trust → 02 and 03. Rules nobody enforces → 06. Alerts are green but nothing happened → 08.
+
+## Verify locally
+
+```
+python3 tools/doc_consistency_check.py .
+```
+
+The pass criterion is FAIL=0. It checks only what can be computed (range sums, section numbering, table widths, code fences, token budgets, freshness of generated tables); it cannot catch semantic drift — Chapter 10 says so explicitly.
+
+## English chapters
+
+- [00 Overview](en/00-overview.md) · [01 Design](en/01-design.md) · [02 Review pipeline](en/02-review-pipeline.md) · [03 Code review](en/03-code-review.md)
+- [04 Evidence](en/04-evidence.md) · [05 Security and compliance](en/05-security-compliance.md) · [06 Hooks and gates](en/06-hooks-and-gates.md) · [07 Verification](en/07-verification.md)
+- [08 Runtime trust](en/08-runtime-trust.md) · [09 References](en/09-references.md) · [10 Known gaps](en/10-known-gaps.md) · [11 Rollout](en/11-rollout.md)
+- [12 Assets](en/12-assets.md) · [13 Glossary](en/13-glossary.md) · English contribution and security notes: [CONTRIBUTING](en/CONTRIBUTING.md), [SECURITY](en/SECURITY.md)
+
+---
+
 # 方案设计与代码审查能力构建手册（公开阅读版）
 
 **v2.5 · 2026-12-08**

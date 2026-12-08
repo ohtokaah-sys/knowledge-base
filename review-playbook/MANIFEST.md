@@ -4,7 +4,7 @@
 
 统计口径：包内**全部文件**（含 .sh/.txt 等附件，含 MANIFEST.md 自身）；字符数 = Unicode 码点；清单表不列 MANIFEST 自身（自引用），但文件数与字数**含**它。附件也要有哈希，否则解包比对会漏。
 
-文件数：37（24 md + 13 附件，含 MANIFEST 自身）｜正文总字符：178,083｜术语表条目：53
+文件数：59（46 md + 13 附件，含 MANIFEST 自身）｜正文总字符：404,037｜术语表条目：53
 
 | 文件（不含 MANIFEST 自身） | 字节 | 字符 | sha256(前16) |
 |---|---:|---:|---|
@@ -26,20 +26,42 @@
 | `CITATION.cff` | 683 | 449 | `62e6cb37d7af87ff` |
 | `CONTRIBUTING.md` | 2,455 | 1,059 | `5414b95a8b3b4653` |
 | `LICENSE` | 491 | 491 | `4e225ae9d80cc169` |
-| `README.md` | 12,374 | 5,890 | `ca1e40a1aca10572` |
+| `README.md` | 19,167 | 12,581 | `b7f4a333cde7f540` |
 | `SECURITY.md` | 1,738 | 646 | `e6512de6dcdea122` |
 | `assets/t1-方案假设表.md` | 1,693 | 854 | `7ac83f354c06fe86` |
 | `assets/t2-审查发现登记表.md` | 2,262 | 1,168 | `609484d406f73667` |
 | `assets/t3-门禁设计一页纸.md` | 2,607 | 1,440 | `0c30e9b01d512005` |
 | `assets/t4-实验判据冻结表.md` | 1,763 | 1,025 | `c109517e989f9478` |
-| `assets/t5-复盘模板.md` | 2,433 | 1,306 | `84f3e368ab99eede` |
+| `assets/t5-复盘模板.md` | 2,430 | 1,303 | `d460001e5e827480` |
 | `assets/t6-外部团队落地清单.md` | 3,096 | 1,622 | `b514238a5632d8de` |
+| `en/00-overview.md` | 13,704 | 13,603 | `508636ed59d10e74` |
+| `en/01-design.md` | 18,223 | 18,090 | `7664606213731750` |
+| `en/02-review-pipeline.md` | 17,240 | 17,029 | `0a79432c1f9fc733` |
+| `en/03-code-review.md` | 15,328 | 15,198 | `74ab70a7bc7d9bda` |
+| `en/04-evidence.md` | 13,244 | 13,185 | `3083a788df25346e` |
+| `en/05-security-compliance.md` | 10,262 | 10,185 | `88170bb6f40737f6` |
+| `en/06-hooks-and-gates.md` | 22,690 | 22,537 | `a7bb559f5d8ed39c` |
+| `en/07-verification.md` | 15,838 | 15,730 | `2a3676cf6b35285f` |
+| `en/08-runtime-trust.md` | 14,007 | 13,892 | `d256a4fbb2bcbdcf` |
+| `en/09-references.md` | 11,771 | 11,742 | `6663a8b87af79573` |
+| `en/10-known-gaps.md` | 8,251 | 8,209 | `7a412d4a9fc1fea9` |
+| `en/11-rollout.md` | 11,920 | 11,834 | `53aaf52fe94ce4c1` |
+| `en/12-assets.md` | 7,106 | 6,998 | `a163c12a17fd9a28` |
+| `en/13-glossary.md` | 17,131 | 17,000 | `9a2235623f1d0b1e` |
+| `en/CONTRIBUTING.md` | 3,219 | 3,219 | `7423ca25143b68b6` |
+| `en/SECURITY.md` | 2,495 | 2,495 | `bd5abd62271283de` |
+| `en/templates/t1-assumption-table.md` | 2,133 | 2,128 | `f61948a730900275` |
+| `en/templates/t2-findings-register.md` | 2,779 | 2,739 | `865d7ed602a4bf9e` |
+| `en/templates/t3-gate-one-pager.md` | 3,148 | 3,135 | `86bbe2012f9130fe` |
+| `en/templates/t4-criteria-freeze.md` | 2,117 | 2,111 | `9ae21137facd5f70` |
+| `en/templates/t5-postmortem.md` | 2,815 | 2,806 | `c6834ed429e4785e` |
+| `en/templates/t6-adoption-checklist.md` | 3,727 | 3,701 | `bab0bced55ec7d8f` |
 | `tools/allow_same_family.txt` | 262 | 116 | `bdfeca5314288567` |
 | `tools/banned_tokens.txt` | 514 | 226 | `672861acf60b0bd1` |
 | `tools/check_registry.py` | 4,001 | 2,318 | `62f4afa0c1d531e6` |
-| `tools/doc_consistency_check.py` | 57,156 | 50,663 | `342cb9d873e62935` |
+| `tools/doc_consistency_check.py` | 57,347 | 50,854 | `1403b23768a6dc9a` |
 | `tools/family_registry.json` | 2,658 | 1,787 | `3cca86a5e9df4beb` |
-| `tools/gen_tables.py` | 20,514 | 16,918 | `021663992e086e5d` |
+| `tools/gen_tables.py` | 20,520 | 16,924 | `ba6c866e9c03ba0d` |
 | `tools/pack_deliverable.py` | 6,133 | 5,260 | `b02320647d200c88` |
 | `tools/pack_deliverable.sh` | 3,782 | 2,925 | `41e1e3f56353e7b7` |
 | `tools/registry.yaml` | 3,414 | 2,281 | `55a599782c37f059` |
