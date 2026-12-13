@@ -18,6 +18,10 @@
 
 - [Hermes Agent Hook 体系研究：first-wins 的发现、分析与应对](articles/hermes-hook-system-analysis.md)——23 种 hook 完整审计、first-wins 语义缺陷、orchestrator 架构方案
 
+### 审查方法论
+
+- [方案设计与代码审查能力构建手册](review-playbook/README.md)——三条公理（执法外移／证据优先／收敛有判据）+ 16 项能力判据 + 14 章方法与 6 个模板；包内自带自检器，`python3 tools/doc_consistency_check.py .` 应为 FAIL=0
+
 ## 关于
 
 本仓库记录工程实践中的技术决策、架构分析和教训。每篇文章都是独立的研究笔记，可被引用和复用。

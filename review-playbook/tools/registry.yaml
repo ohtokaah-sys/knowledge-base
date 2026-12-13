@@ -1,0 +1,64 @@
+# registry.yaml — 三张生成表的「行 / 序 / 区间」单一源。
+#
+# 这里只回答三件事：有哪些行、按什么顺序、区间口径是什么。
+# 散文列不在这里（避免另建字典）：
+#   目录的「内容 / 一句话判据」      → tools/toc_meta.json
+#   检查项的「含义 / 级别」          → tools/check_registry.py
+#   族表的「含义 / 定义处」          → tools/family_registry.json
+#
+# 生成器的交叉校验（任一不符即 rc=3、一个文件都不写）：
+#   1. chapters 的行集合与 toc_meta.json 双向相等（谁多谁少都报）
+#   2. chapters 里非 "--" 的行：章节号/标题必须与该文 H1 相符（形态 `# 00 · 全景：…`）
+#   3. ranges 的族集合与 family_registry.json 双向相等
+#   4. ranges 的区间对有机械成员的族必须等于实测成员；对散文族即表里显示的原文
+#
+# 格式：一行一条，竖线分隔。这是合法 YAML（块序列 + 纯量），同时不依赖 PyYAML。
+
+chapters:
+  - 00 | 全景 | 00-全景.md
+  - 01 | 方案设计 | 01-方案设计.md
+  - 02 | 审查流水线 | 02-审查流水线.md
+  - 03 | 代码审查 | 03-代码审查.md
+  - 04 | 情报与证据 | 04-情报与证据.md
+  - 05 | 安全与合规 | 05-安全与合规.md
+  - 06 | 钩子与门禁 | 06-钩子与门禁.md
+  - 07 | 验证与实验 | 07-验证与实验.md
+  - 08 | 运行可信度 | 08-运行可信度.md
+  - 09 | 参考材料 | 09-参考材料.md
+  - 10 | 已知缺陷 | 10-已知缺陷.md
+  - 11 | 落地路线 | 11-落地路线.md
+  - 12 | 资产清单 | 12-资产清单.md
+  - 13 | 术语表 | 13-术语表.md
+  - -- | 模板 | assets/
+  - -- | 检查器 | tools/doc_consistency_check.py
+  - -- | 登记表生成 | tools/gen_tables.py
+  - -- | 检查项清单 | tools/check_registry.py
+  - -- | 族声明 | tools/family_registry.json
+  - -- | 目录口径 | tools/toc_meta.json
+  - -- | 行序区间 | tools/registry.yaml
+  - -- | 打包入口 | tools/pack_deliverable.sh
+  - -- | 打包与校验入口（Python 等价） | tools/pack_deliverable.py
+  - -- | 禁用词表 | tools/banned_tokens.txt
+  - -- | 同族白名单 | tools/allow_same_family.txt
+
+ranges:
+  # 族键 | 区间（表里显示的原样） | 定义处文件 | 成员正则（-- 表示散文族，不实测） | 作用域
+  - A/B/C | A1–F6 | 04-情报与证据.md | -- | 04 章 §3
+  - A/B/C-文献 | A、B、C | 13-术语表.md | -- | 09 章开头
+  - E | E1–E4 | 07-验证与实验.md | E\d+ | 07 章
+  - J | J1–J3 | 13-术语表.md | J\d+ | 07 章 §1
+  - L | L0–L5 | 00-全景.md | L\d+ | 00 章
+  - M | M1–M28 | 01-方案设计.md | M\d+ | 01 章 §4.1
+  - G | G1–G5 | 06-钩子与门禁.md | G\d+ | 06 章
+  - T | T1–T4 | 04-情报与证据.md | T\d+ | 04 章 §7
+  - N | N1–N5 | 03-代码审查.md | N\d+ | 03 章
+  - S | S1–S11 | 09-参考材料.md | S\d+ | 09 章
+  - W | W1–W3 | 02-审查流水线.md | W\d+ | 02 章
+  - R | R1–R16 | 09-参考材料.md | R\d+ | 09 章
+  - TBD | TBD-1…TBD-n | -- | -- | 01 章待裁定项
+  - P | P0–P2 | 08-运行可信度.md | P\d+ | 08 章
+  - D/I/V | D1–D8、I1–I11、V1–V5 | 09-参考材料.md | [DIV]\d+ | 09 章
+  - AI | AI1–AI9 | 09-参考材料.md | AI\d+ | 09 章
+  - CK | CK1–CK30 | -- | -- | 本表上一节
+  - DF | DF1–DF23 | 10-已知缺陷.md | DF\d+ | 10 章
+  - SM | SM2–SM4 | 05-安全与合规.md | SM\d+ | 05 章

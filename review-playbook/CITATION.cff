@@ -1,0 +1,18 @@
+# This file follows the Citation File Format (CFF).
+# 占位：作者、仓库地址、许可证字段待作者确认后填写（TODO）。
+cff-version: 1.2.0
+message: "若本手册对你有帮助，可按下述信息引用；字段仍在补齐中。"
+title: "方案设计与代码审查能力构建手册"
+abstract: "方案设计、代码审查、机制门禁与运行可信度的可复用判据集：三条公理、16 项能力判据、14 章方法与配套模板。"
+version: "2.5"
+type: generic
+authors:
+  - family-names: "TODO"
+    given-names: "TODO"
+keywords:
+  - code review
+  - design review
+  - engineering governance
+  - verification
+license: TODO
+repository-code: "TODO"
