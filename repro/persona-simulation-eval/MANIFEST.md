@@ -20,5 +20,4 @@
 
 Naming note: the internal judge tag in source file names is normalized to `j3`; row counts and sha256 are unchanged.
 
-Note: all source files above contain private conversation text and are NOT included in this package.
-Only aggregate numbers (metrics/phase4_metrics.json) and the analysis script are included.
+Note: this is an **aggregate review package**, not an end-to-end reproduction kit. All source files above contain private conversation text (and the `../phase1|2b|3/...` paths live in the private run directory) and are NOT included here. Only the Phase 4 (J3) aggregate numbers (`metrics/phase4_metrics.json`, 635 lines, sha256 prefix `2fbd443f76dd06e6`), the docs and the analysis script are included. The Phase 1 original judge aggregates are not in this package.
