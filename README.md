@@ -22,6 +22,10 @@
 
 - [方案设计与代码审查能力构建手册](review-playbook/README.md)——三条公理（执法外移／证据优先／收敛有判据）+ 16 项能力判据 + 14 章方法与 6 个模板；包内自带自检器，`python3 tools/doc_consistency_check.py .` 应为 FAIL=0
 
+### LLM 评测方法
+
+- [人格模拟器三期预登记评测：结论是不能替本人做判断](articles/persona-simulation-eval.md)——七阶段预登记评测、三判者双序与两次重复；负结果不翻案、一项未复现并列，附 2 张图与脱敏复现包（`repro/persona-simulation-eval/`）
+
 ## 关于
 
 本仓库记录工程实践中的技术决策、架构分析和教训。每篇文章都是独立的研究笔记，可被引用和复用。

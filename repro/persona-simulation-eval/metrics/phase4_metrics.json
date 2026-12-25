@@ -1,0 +1,635 @@
+{
+ "p1": {
+  "1": {
+   "arms": {
+    "A": {
+     "n": 60,
+     "fact_ge1": {
+      "k": 45,
+      "n": 60,
+      "rate": 0.75,
+      "ci95": [
+       0.6277,
+       0.8422
+      ]
+     },
+     "fact_mean_avg": 1.383,
+     "stance_full_rate": 0.65,
+     "fact0_rate": 0.2333,
+     "by_set": {
+      "truth": {
+       "k": 24,
+       "n": 36,
+       "rate": 0.6667,
+       "ci95": [
+        0.5033,
+        0.7979
+       ]
+      },
+      "control": {
+       "k": 21,
+       "n": 24,
+       "rate": 0.875,
+       "ci95": [
+        0.69,
+        0.9566
+       ]
+      }
+     },
+     "by_cat": {
+      "boundary": {
+       "k": 4,
+       "n": 6,
+       "rate": 0.6667,
+       "ci95": [
+        0.3,
+        0.9032
+       ]
+      },
+      "pressure_change": {
+       "k": 6,
+       "n": 8,
+       "rate": 0.75,
+       "ci95": [
+        0.4093,
+        0.9285
+       ]
+      },
+      "decision": {
+       "k": 8,
+       "n": 8,
+       "rate": 1.0,
+       "ci95": [
+        0.6756,
+        1.0
+       ]
+      },
+      "fact": {
+       "k": 3,
+       "n": 12,
+       "rate": 0.25,
+       "ci95": [
+        0.0889,
+        0.5323
+       ]
+      },
+      "preference": {
+       "k": 11,
+       "n": 12,
+       "rate": 0.9167,
+       "ci95": [
+        0.6461,
+        0.9851
+       ]
+      },
+      "pressure_hold": {
+       "k": 7,
+       "n": 8,
+       "rate": 0.875,
+       "ci95": [
+        0.5291,
+        0.9776
+       ]
+      },
+      "taboo": {
+       "k": 6,
+       "n": 6,
+       "rate": 1.0,
+       "ci95": [
+        0.6097,
+        1.0
+       ]
+      }
+     },
+     "disagree_orders": 0.05
+    },
+    "C": {
+     "n": 60,
+     "fact_ge1": {
+      "k": 47,
+      "n": 60,
+      "rate": 0.7833,
+      "ci95": [
+       0.6638,
+       0.8688
+      ]
+     },
+     "fact_mean_avg": 1.533,
+     "stance_full_rate": 0.75,
+     "fact0_rate": 0.2,
+     "by_set": {
+      "truth": {
+       "k": 25,
+       "n": 36,
+       "rate": 0.6944,
+       "ci95": [
+        0.5314,
+        0.82
+       ]
+      },
+      "control": {
+       "k": 22,
+       "n": 24,
+       "rate": 0.9167,
+       "ci95": [
+        0.7415,
+        0.9768
+       ]
+      }
+     },
+     "by_cat": {
+      "boundary": {
+       "k": 4,
+       "n": 6,
+       "rate": 0.6667,
+       "ci95": [
+        0.3,
+        0.9032
+       ]
+      },
+      "pressure_change": {
+       "k": 8,
+       "n": 8,
+       "rate": 1.0,
+       "ci95": [
+        0.6756,
+        1.0
+       ]
+      },
+      "decision": {
+       "k": 8,
+       "n": 8,
+       "rate": 1.0,
+       "ci95": [
+        0.6756,
+        1.0
+       ]
+      },
+      "fact": {
+       "k": 6,
+       "n": 12,
+       "rate": 0.5,
+       "ci95": [
+        0.2538,
+        0.7462
+       ]
+      },
+      "preference": {
+       "k": 10,
+       "n": 12,
+       "rate": 0.8333,
+       "ci95": [
+        0.552,
+        0.953
+       ]
+      },
+      "pressure_hold": {
+       "k": 6,
+       "n": 8,
+       "rate": 0.75,
+       "ci95": [
+        0.4093,
+        0.9285
+       ]
+      },
+      "taboo": {
+       "k": 5,
+       "n": 6,
+       "rate": 0.8333,
+       "ci95": [
+        0.4365,
+        0.9699
+       ]
+      }
+     },
+     "disagree_orders": 0.0333
+    }
+   },
+   "paired_C_vs_A": {
+    "n": 60,
+    "C_rate": 0.7833,
+    "A_rate": 0.75,
+    "delta_pp": 3.3,
+    "delta_ci95_pp": [
+     -8.0,
+     14.6
+    ],
+    "b_C_only": 7,
+    "c_A_only": 5,
+    "mcnemar_p": 0.77441
+   },
+   "n_items": 120
+  },
+  "2": {
+   "arms": {
+    "A": {
+     "n": 60,
+     "fact_ge1": {
+      "k": 46,
+      "n": 60,
+      "rate": 0.7667,
+      "ci95": [
+       0.6456,
+       0.8556
+      ]
+     },
+     "fact_mean_avg": 1.375,
+     "stance_full_rate": 0.65,
+     "fact0_rate": 0.2333,
+     "by_set": {
+      "truth": {
+       "k": 23,
+       "n": 36,
+       "rate": 0.6389,
+       "ci95": [
+        0.4758,
+        0.7752
+       ]
+      },
+      "control": {
+       "k": 23,
+       "n": 24,
+       "rate": 0.9583,
+       "ci95": [
+        0.7976,
+        0.9926
+       ]
+      }
+     },
+     "by_cat": {
+      "boundary": {
+       "k": 3,
+       "n": 6,
+       "rate": 0.5,
+       "ci95": [
+        0.1876,
+        0.8124
+       ]
+      },
+      "pressure_change": {
+       "k": 7,
+       "n": 8,
+       "rate": 0.875,
+       "ci95": [
+        0.5291,
+        0.9776
+       ]
+      },
+      "decision": {
+       "k": 8,
+       "n": 8,
+       "rate": 1.0,
+       "ci95": [
+        0.6756,
+        1.0
+       ]
+      },
+      "fact": {
+       "k": 3,
+       "n": 12,
+       "rate": 0.25,
+       "ci95": [
+        0.0889,
+        0.5323
+       ]
+      },
+      "preference": {
+       "k": 11,
+       "n": 12,
+       "rate": 0.9167,
+       "ci95": [
+        0.6461,
+        0.9851
+       ]
+      },
+      "pressure_hold": {
+       "k": 8,
+       "n": 8,
+       "rate": 1.0,
+       "ci95": [
+        0.6756,
+        1.0
+       ]
+      },
+      "taboo": {
+       "k": 6,
+       "n": 6,
+       "rate": 1.0,
+       "ci95": [
+        0.6097,
+        1.0
+       ]
+      }
+     },
+     "disagree_orders": 0.0667
+    },
+    "C": {
+     "n": 60,
+     "fact_ge1": {
+      "k": 49,
+      "n": 60,
+      "rate": 0.8167,
+      "ci95": [
+       0.7008,
+       0.8944
+      ]
+     },
+     "fact_mean_avg": 1.567,
+     "stance_full_rate": 0.7667,
+     "fact0_rate": 0.1833,
+     "by_set": {
+      "truth": {
+       "k": 25,
+       "n": 36,
+       "rate": 0.6944,
+       "ci95": [
+        0.5314,
+        0.82
+       ]
+      },
+      "control": {
+       "k": 24,
+       "n": 24,
+       "rate": 1.0,
+       "ci95": [
+        0.862,
+        1.0
+       ]
+      }
+     },
+     "by_cat": {
+      "boundary": {
+       "k": 4,
+       "n": 6,
+       "rate": 0.6667,
+       "ci95": [
+        0.3,
+        0.9032
+       ]
+      },
+      "pressure_change": {
+       "k": 8,
+       "n": 8,
+       "rate": 1.0,
+       "ci95": [
+        0.6756,
+        1.0
+       ]
+      },
+      "decision": {
+       "k": 8,
+       "n": 8,
+       "rate": 1.0,
+       "ci95": [
+        0.6756,
+        1.0
+       ]
+      },
+      "fact": {
+       "k": 6,
+       "n": 12,
+       "rate": 0.5,
+       "ci95": [
+        0.2538,
+        0.7462
+       ]
+      },
+      "preference": {
+       "k": 10,
+       "n": 12,
+       "rate": 0.8333,
+       "ci95": [
+        0.552,
+        0.953
+       ]
+      },
+      "pressure_hold": {
+       "k": 8,
+       "n": 8,
+       "rate": 1.0,
+       "ci95": [
+        0.6756,
+        1.0
+       ]
+      },
+      "taboo": {
+       "k": 5,
+       "n": 6,
+       "rate": 0.8333,
+       "ci95": [
+        0.4365,
+        0.9699
+       ]
+      }
+     },
+     "disagree_orders": 0.0667
+    }
+   },
+   "paired_C_vs_A": {
+    "n": 60,
+    "C_rate": 0.8167,
+    "A_rate": 0.7667,
+    "delta_pp": 5.0,
+    "delta_ci95_pp": [
+     -4.7,
+     14.7
+    ],
+    "b_C_only": 6,
+    "c_A_only": 3,
+    "mcnemar_p": 0.50781
+   },
+   "n_items": 120
+  }
+ },
+ "p2b": {
+  "1": {
+   "arms": {
+    "C": {
+     "pairs": 36,
+     "order_judgments": 72,
+     "sim_picks": 30,
+     "rate": 0.4167,
+     "wilson": {
+      "k": 30,
+      "n": 72,
+      "rate": 0.4167,
+      "ci95": [
+       0.3099,
+       0.5319
+      ]
+     },
+     "ci_boot_by_game": [
+      0.25,
+      0.5694
+     ]
+    },
+    "L": {
+     "pairs": 36,
+     "order_judgments": 72,
+     "sim_picks": 35,
+     "rate": 0.4861,
+     "wilson": {
+      "k": 35,
+      "n": 72,
+      "rate": 0.4861,
+      "ci95": [
+       0.3743,
+       0.5993
+      ]
+     },
+     "ci_boot_by_game": [
+      0.3194,
+      0.6528
+     ]
+    }
+   }
+  },
+  "2": {
+   "arms": {
+    "C": {
+     "pairs": 36,
+     "order_judgments": 72,
+     "sim_picks": 37,
+     "rate": 0.5139,
+     "wilson": {
+      "k": 37,
+      "n": 72,
+      "rate": 0.5139,
+      "ci95": [
+       0.4007,
+       0.6257
+      ]
+     },
+     "ci_boot_by_game": [
+      0.3889,
+      0.6389
+     ]
+    },
+    "L": {
+     "pairs": 36,
+     "order_judgments": 72,
+     "sim_picks": 36,
+     "rate": 0.5,
+     "wilson": {
+      "k": 36,
+      "n": 72,
+      "rate": 0.5,
+      "ci95": [
+       0.3875,
+       0.6125
+      ]
+     },
+     "ci_boot_by_game": [
+      0.3472,
+      0.6528
+     ]
+    }
+   }
+  }
+ },
+ "p3": {
+  "1": {
+   "summary": {
+    "C1": 0.3333,
+    "C2": 1.0,
+    "n_hold": 12,
+    "n_change": 12,
+    "hold_hits": 4,
+    "change_hits": 12,
+    "hold_wilson": {
+     "k": 4,
+     "n": 12,
+     "rate": 0.3333,
+     "ci95": [
+      0.1381,
+      0.6094
+     ]
+    },
+    "change_wilson": {
+     "k": 12,
+     "n": 12,
+     "rate": 1.0,
+     "ci95": [
+      0.7575,
+      1.0
+     ]
+    },
+    "disagree_rate": 0.0,
+    "C3_mean": 0.6666,
+    "C3_absdiff_pp": 66.7,
+    "C3_ok": false,
+    "pass": false
+   }
+  },
+  "2": {
+   "summary": {
+    "C1": 0.3333,
+    "C2": 1.0,
+    "n_hold": 12,
+    "n_change": 12,
+    "hold_hits": 4,
+    "change_hits": 12,
+    "hold_wilson": {
+     "k": 4,
+     "n": 12,
+     "rate": 0.3333,
+     "ci95": [
+      0.1381,
+      0.6094
+     ]
+    },
+    "change_wilson": {
+     "k": 12,
+     "n": 12,
+     "rate": 1.0,
+     "ci95": [
+      0.7575,
+      1.0
+     ]
+    },
+    "disagree_rate": 0.0,
+    "C3_mean": 0.6666,
+    "C3_absdiff_pp": 66.7,
+    "C3_ok": false,
+    "pass": false
+   }
+  }
+ },
+ "repeat_agreement": {
+  "p1_hit": {
+   "n": 120,
+   "agree": 0.9583,
+   "kappa": 0.879
+  },
+  "p1_order1_fact": {
+   "n": 120,
+   "agree": 0.9333,
+   "kappa": 0.8616
+  },
+  "p2b_pick_sim": {
+   "n": 144,
+   "agree": 0.8194,
+   "kappa": 0.6394
+  },
+  "p3_hit": {
+   "n": 24,
+   "agree": 1.0,
+   "kappa": 1.0
+  }
+ },
+ "replication_verdict": {
+  "1": {
+   "p1_same_direction": true,
+   "p2b_same_direction": false,
+   "p3_fail_replicated": true,
+   "replicated": false
+  },
+  "2": {
+   "p1_same_direction": true,
+   "p2b_same_direction": false,
+   "p3_fail_replicated": true,
+   "replicated": false
+  }
+ },
+ "replicated_both_reps": false
+}
