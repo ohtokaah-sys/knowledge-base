@@ -42,3 +42,4 @@ Public copy of the Phase-4 package. The judge model is referred to only as J3; i
 - scripts/analyze_phase4.py    — analysis script:
   - aggregate-only check (no private data): `python3 scripts/analyze_phase4.py --from-aggregates` → recomputes/checks the Phase 4 aggregates, prints the table matching the article, exits 0 when all checks pass (121/121);
   - default mode (full gen → judge → analyze) needs the private run directory (`phase0/kappa_eval.py` + judge jsonl) and exits **2** with an explicit SKIP message when they are absent.
+  - 2026-12-26 recheck on this public package (git `4a89944`): default mode printed `SKIP: ...` and returned exit code **2** (kept as designed, exit code unchanged); `--from-aggregates` printed `checks: 121/121 passed` and returned exit code 0.
