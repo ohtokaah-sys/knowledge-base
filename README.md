@@ -12,7 +12,7 @@
 
 ### 知识库设计
 
-- [理想知识库长什么样 + 我们的实践（2026-12-27）](articles/knowledge-base-design-20261227.md)——七层可检查判据 + 一次升级实测：生产索引 473 题 R@5 0.4651、池拥挤 max_same_doc 14、内网向量 −5.92pp 负结果（[English](articles/knowledge-base-design-20261227.en.md)）
+- [从测量到改造：个人知识库升级的完整方法论（2026-12）](articles/knowledge-base-design-20261227.md)——六步闭环 + 9 个实验（含负结果）+ 工程实现 + 成本-收益决策（为什么没做图片描述）（[English](articles/knowledge-base-design-20261227.en.md)）
 
 ### 系统提示工程
 
