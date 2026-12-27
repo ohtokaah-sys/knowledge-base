@@ -81,7 +81,34 @@
 - 无损重组只做行级抽查；历史 689 条超长 chunk 只标记不动。
 - 池诊断只是可观测性，不改排序；`boost` 未实现。
 
-## 9. 可复用清单
+## 9. 来源与采信台账（用了什么 / 没用什么 / 为什么）
+
+**采信规则**：一手可复核 > 二手转述；**作者自曝负结果的优先**；厂商自报的 benchmark 数字不采信（除非能独立复现）；任何别人的数字都不等于我们的收益。
+
+| 来源 | 它说了什么 | 用了什么 | 没用什么 & 为什么 |
+|---|---|---|---|
+| gbrain 仓库（README、docs/architecture/RETRIEVAL.md、docs/guides/time-aware-recall.md、src/core/effective-date.ts、src/core/chunkers/recursive.ts、docs/eval-bench.md） | 公开版 100k 69.4%（原型 94.4%）；100% 历史漏答在检索侧；`--until` 有取代边泄漏 | `effective_date` 优先级链 + `source` 标签（取不到就留空，不回退 mtime）；chunk 设计（CJK 标点分隔、token 上限、无损重组、`embedding_input_hash`）；`pool_saturated` 诊断；as-of 防泄漏单测；预注册 + 负结果纪律 | **它的效果数字**（不作我们的收益）；整套 Go+PG 架构（不迁移）；关系图/记忆层（成本高、场景不符） |
+| gbrain-evals（BEAM-10M 68.14% vs 67.78%、成本数据） | 特定配置下的成绩 | 只作方向参考（"结果依赖配置"的例证） | 分数不采信（不同语料/配置不可比） |
+| Chroma《Evaluating Chunking Strategies》 | 200 token 递归切分最稳、800 token 默认最差；语义切分有收益但贵 | 方向：结构边界 + token 预算（我们的 chunker 卫生） | 没有全量换切分：要重嵌 184k 段，收益未被证明 |
+| arXiv 2410.13070《Is Semantic Chunking Worth the Computational Cost?》 | 固定 token 切分已够好，语义切分成本高 | 方向：**不换语义切分** | 不采用 |
+| Anthropic Contextual Retrieval（49%，加 rerank 67%） | 上下文前缀提升检索 | 概念参考 | 不采用：厂商自测数字；全量重嵌成本高（且我们已测"前缀收益有限"） |
+| Jina Late Chunking | 长上下文嵌入后池化 | 概念参考 | 不采用：需长上下文嵌入模型，我们模型不支持 |
+| RAPTOR（递归摘要树） | 层次化摘要可提升长文问答 | 概念参考 | 不采用：摘要树构建成本高、适合摘要类查询 |
+| LongMemEval（arXiv 2410.10813） | 五类长期记忆能力：含时间推理/知识更新/弃答 | **采用其维度**：我们因此造了 A1 严格时效题（30 题） | 不引用其基准分数（不同数据） |
+| LoCoMo / BEAM | 对话记忆基准 | 仅背景 | 不引用数字 |
+| Zep / Graphiti（bi-temporal 知识图） | 双时间（valid_from/valid_to + recorded） | **借了双时间思想** → 我们的 `supersedes` / `valid_until` / `--as-of`（只看写入 ≤ 查询日） | 不引入框架（成本、场景是对话记忆） |
+| Mem0（arXiv 2504.19413，LoCoMo +26%） | 记忆层框架 | — | **不采信**：厂商自报，且同月被同行质疑复现 |
+| GraphRAG / LightRAG / HippoRAG | 图结构利于全局/多跳 | 概念了解 | 不采用：成本高、我们的查询以事实型为主 |
+| Lost in the Middle（arXiv 2307.03172） | 长上下文 U 型曲线 | 观点参考（长上下文不是解法） | 不落地 |
+| RAGFlow / WeKnora / Dify / QAnything | 开源 RAG 平台能力 | 仅功能对照 | 不采用（未逐一实测） |
+| Self-RAG / CRAG | 自反思/纠错检索 | 概念参考 | 不采用（成本、需改动生成链） |
+| 那篇微信公众号文章 | 二手转述（34k★ 等） | 仅当入口 | 不采信其数字（与仓库自述冲突时以仓库为准） |
+| 我们的旧 VL 前测（200 图 × 21 查询，2026-11-23） | VL 直嵌 MRR@5 0.619 < OCR+BM25 0.857；融合略增益（0.726→0.771） | **采信并据以决策**：多模态向量不做主路 | — |
+| 我们自己跑的实验（E0–E8） | 见 §4 | 用 | — |
+
+**一句话**：外部只借**机制**（日期优先级、池诊断、双时间、评测纪律），不借**数字**；每条「不用」都有理由。
+
+## 10. 可复用清单
 1. 先造带 gold 的评测，别信没有 gold 的 MRR。
 2. 先量：模型分布、chunk 形态、时间字段、过滤逻辑。
 3. 外部证据只采信可复核的；主动找作者的负结果。

@@ -81,7 +81,34 @@ KB answer quality ≈ retrieval recall × time semantics × chunk granularity. *
 - Lossless reassembly only spot-checked at line level; 689 historical oversize chunks are marked only.
 - Pool diagnostics are observability only, ranking unchanged; `boost` not implemented.
 
-## 9. Reusable checklist
+## 9. Source ledger (what we used / what we did not / why)
+
+**Acceptance rule**: first-hand & checkable > second-hand; **authors who publish their own negative results come first**; vendor-reported benchmark numbers are not accepted unless independently reproducible; **nobody else's number is our gain**.
+
+| Source | What it says | What we used | What we did not use, and why |
+|---|---|---|---|
+| gbrain repo (README, docs/architecture/RETRIEVAL.md, docs/guides/time-aware-recall.md, src/core/effective-date.ts, src/core/chunkers/recursive.ts, docs/eval-bench.md) | shipped 100k 69.4% (prototype 94.4%); 100% of history-dependent misses are retrieval-side; `--until` leaks supersession edges | `effective_date` priority chain + `source` label (empty stays empty, no mtime fallback); chunk design (CJK punctuation splits, token cap, lossless reassembly, `embedding_input_hash`); `pool_saturated`; as-of anti-leak unit tests; pre-registration + negative-result discipline | **its accuracy numbers** (not our gains); the Go+Postgres stack (no migration); graph/memory layers (cost, wrong scenario) |
+| gbrain-evals (BEAM-10M 68.14% vs 67.78%, cost data) | results under a specific configuration | direction only (evidence that results depend on config) | the scores (different corpus/config, not comparable) |
+| Chroma "Evaluating Chunking Strategies" | 200-token recursive split is most stable; 800-token default is worst; semantic chunking helps but costs | direction: structural boundaries + token budget (our chunker hygiene) | no wholesale re-chunking: would re-embed 184k chunks, gain unproven |
+| arXiv 2410.13070 "Is Semantic Chunking Worth the Computational Cost?" | fixed token chunks are good enough; semantic chunking is costly | direction: **do not switch to semantic chunking** | not adopted |
+| Anthropic Contextual Retrieval (49%, 67% with rerank) | contextual prefixes improve retrieval | concept only | not adopted: vendor self-report; full re-embed is expensive (and our prefix test showed limited gain) |
+| Jina Late Chunking | pool after long-context embedding | concept only | not adopted: needs a long-context embedding model we do not have |
+| RAPTOR (recursive summary tree) | hierarchical summaries help long-doc QA | concept only | not adopted: tree-building cost, suited to summary queries |
+| LongMemEval (arXiv 2410.10813) | five long-term memory abilities incl. temporal reasoning / knowledge updates / abstention | **adopted its dimensions**: we built the 30-question A1 strict temporal set | did not quote its benchmark scores |
+| LoCoMo / BEAM | conversation memory benchmarks | background only | no numbers quoted |
+| Zep / Graphiti (bi-temporal knowledge graph) | dual time (valid_from/valid_to + recorded) | **borrowed the bi-temporal idea** → `supersedes` / `valid_until` / `--as-of` (only edges written on/before the date) | no framework adoption (cost; built for conversational memory) |
+| Mem0 (arXiv 2504.19413, LoCoMo +26%) | memory layer framework | — | **not accepted**: vendor self-report, contested by peers the same month |
+| GraphRAG / LightRAG / HippoRAG | graphs help global/multi-hop queries | concept only | not adopted: cost; our queries are mostly factoid |
+| Lost in the Middle (arXiv 2307.03172) | U-shaped long-context curve | viewpoint (long context is not the solution) | no change shipped |
+| RAGFlow / WeKnora / Dify / QAnything | open-source RAG platforms | feature inventory only | not adopted (not tested one by one) |
+| Self-RAG / CRAG | self-reflective / corrective retrieval | concept only | not adopted (cost, needs generation-chain changes) |
+| The WeChat article | second-hand summary (~34k stars etc.) | entry point only | its numbers not trusted (repo text wins on conflict) |
+| Our earlier VL pilot (200 images × 21 queries, 2026-11-23) | VL direct MRR@5 0.619 < OCR+BM25 0.857; fusion helped a bit (0.726→0.771) | **accepted as a decision input**: no multimodal vector as the main path | — |
+| Our own experiments (E0–E8) | see §4 | used | — |
+
+**In one sentence**: from outside we borrow **mechanisms** (date priority, pool diagnostics, bi-temporal, evaluation discipline), never **numbers**; every "not used" has a reason.
+
+## 10. Reusable checklist
 1. Build a gold eval first; never trust MRR without gold.
 2. Survey first: model distribution, chunk shapes, time fields, filter logic.
 3. Accept only checkable evidence; look for authors' negative results.
