@@ -56,7 +56,7 @@
 
 - **47 个门禁自测模块**（`ls tools/gate/*_selftest.py | wc -l` = 47）；全量 runner：主控 verify4 在 `e3edb78` 回显 `total=47 pass=42 fail=0 unverified=5`（360.3s，key=unset）；5 个 UNVERIFIED 为名称卫生 HMAC key 相关（预期，不是失败）。迭代12 T12-9 曾引入 8 个失败，T12-10 修复后并入主线。
 - **GateManifest** 33 项、10 个 check 模块，`python3 -m tools.gate.manifest --check` → `MANIFEST-CHECK OK` rc0；声明集合 = 实际执行集合 = CI 集合；`lock` 与 `HEAD` 一致（曾在中间提交因只改 battery 未重生成 lock 而 HEAD 自身 `manifest --check` rc1，被审计抓到后修复）。
-- **CI**：远端 main `6774267` 上 6 个 required contexts（`portable` 3.10/3.11/3.12、`secrets`、`full`、`evidence`）曾全绿并产出非空 artifact；最终 HEAD `9f10b1b` 已 push 到远端 main（2026-12-30 `git ls-remote origin main` 回读确认），**CI 在该 SHA 上的结果与 artifact 字节本轮未回读（未核对）**。
+- **CI**：最终 HEAD `9f10b1b`（已 push 到远端 main，2026-12-30 `git ls-remote origin main` 回读确认）的 CI 已核对（主控回读 GitHub Actions，2026-12-30）：ci run `52583916411` 6/6 jobs success（`portable` 3.10/3.11/3.12、`secrets`、`full`、`evidence`）；gate-shadow run `52583916581` success（gate-keyed + gate-shadow 通过）；artifact：`gate-shadow-result` `2005` B、`gitleaks-results.sarif` `6780` B（口径=Actions artifact 列表回读字节数，主控提供；本文未直连 Actions 二次复核）。此前远端 main `6774267` 上同样 6 contexts 全绿。
 - **质量**：`quality_checks.py --assert-debt` → `files=199 grandfathered=0 hard_fail=0`，`DEBT now=0 baseline=0` rc0；没有通过改阈值/加 `noqa` 凑绿。
 - **PR 契约自测**：`python3 tools/pr_gate_checks.py --selftest` → `ALL PASS` rc0。
 - **攻击面电池**：`python3 tests/generalization/attack_battery.py --tree . --gate` → `controls_ok=True reproduced=0 guarded=28 error=0` rc0。
