@@ -126,6 +126,11 @@
       "path": "tools/allow_same_family.txt",
       "what": "同一编号跨章同义的白名单（CK11 读它）",
       "crit": "写一行就要写理由"
+    },
+    {
+      "path": "tools/allow_id_tokens.txt",
+      "what": "编号白名单：不在已登记族内、需在公开文本出现的记号",
+      "crit": "一行记号、制表符、理由；只放必需项"
     }
   ]
 }

@@ -1,6 +1,6 @@
 # Design & Code Review Capability Playbook — public reading edition
 
-**v2.5 · 2026-12-08** ｜ [中文版 ↓](#方案设计与代码审查能力构建手册公开阅读版) ｜ English chapters: [`en/`](en/00-overview.md)
+**v2.6 · 2026-12-29** ｜ [中文版 ↓](#方案设计与代码审查能力构建手册公开阅读版) ｜ English chapters: [`en/`](en/00-overview.md)
 
 ## What this is
 
@@ -34,6 +34,10 @@ What follows is the quick reference for the criteria (full description and self-
 | 14 | Replay calibration | Mechanism failure | Before going live | N triggers/day + mislabel rate ≤10% |
 | 15 | Observation-surface completeness | Mechanism failure | While running | Zero parses must yield "undetermined", never "pass" |
 | 16 | Postmortem and rollback | Mechanism failure | After an incident | Timeline → multi-layer root cause → behaviour pattern → fix list |
+| 17 | Unified audit (one base, eight families) | Wrong judgement | Before any audit | Route by object × format; grade by evidence, not votes |
+| 18 | Delivery quality gate (DQ-Gate) | Mechanism failure | Before handing over an audit output | The audit output passes its own gate; exit codes 0/71/72/73/64 |
+| 19 | Invariant × mode matrix | Implementation error | After a P1 fix | Per-cell assertion; an undeclared cell is UNVERIFIED |
+| 20 | Four-role blind re-review | Implementation error | Before release | Stranger, malicious PR, CI attacker, public reader |
 
 One-line intuition: **review means replacing "I believe it" with "here is the command".**
 
@@ -81,9 +85,84 @@ The pass criterion is FAIL=0. It checks only what can be computed (range sums, s
 
 ---
 
+## Unified audit (added in v2.6, 2026-12-29)
+
+One entry point for every "review this" request: one base + eight families + three delivery gates. The base is invariants (state what must not break); the family picks what to inspect; the gates decide whether the output may be handed over.
+
+| Family | What it reviews | Typical objects |
+|---|---|---|
+| A Plan | plans and architecture | design docs, proposals, architecture drafts |
+| B Policy | rules and clauses | rules, standards, procedures, workflows |
+| C Code | code and changes | repositories, diffs, pull requests |
+| D Deliverable | deliverables | reports, decks, handover packages |
+| E Data | data and numbers | tables, metrics, bills, quantitative claims |
+| F Meeting | meetings and recordings | minutes, transcripts, recordings |
+| G System health | runtime and config | services, configs, monitoring, backups |
+| H Security and compliance | security and compliance | access control, credentials, dependencies, compliance clauses |
+
+Routing is object × format: PDF, PPTX, DOCX, XLSX, images, plain text, code repositories, pull requests, URLs, data, recordings, meeting notes, policy documents, deliverables, configuration. The object picks the family and criteria; the format picks the reader and extraction checks. If either is unclear, ask one question before starting.
+
+Evidence has five grades, strongest to weakest: E1 command output or reproducible artefact; E2 traceable written record; E3 unrecorded claim; E4 inference; E5 withdrawn. Grading passes five gates (definition → evidence → criterion → severity → disposition). Vote counts never enter grading: three reviewers agreeing cannot turn E3 into E1.
+
+Delivery is always six items: one-page summary, issue table, evidence appendix, sign-off sheet, checked-and-passed plus pending list, audit limitations. There are also twelve red lines (breaching any voids the report) and the C1–C12 material checkers (mechanical or semi-mechanical checks on incoming material; each verdict is pass / fail / undetermined only).
+
+### Auditing the audit output: DQ-Gate
+
+Unified audit reviews its own output, not only the material under review. The delivery quality gate has six stages, shipped with the baseline method package under `tools/`:
+
+- G1–G3 via `doc_gate.py --config gate.json`: metadata and hygiene, terminology, references. Plain Markdown runs only this one — do not run g4 or consistency by mistake.
+- G4 projection alignment via `g4_check.py`: two-dimensional tables against prose, required fields against the template.
+- K series via `consistency_check.py`: numbering, range sums, table width, code fences, token budget, freshness of generated tables.
+- G5 full-cell enumeration of two-dimensional tables: manual.
+- G6 merge adjudication: manual (fills the merge table; no script verdict).
+
+`gate.json` holds `variants` (accepted synonyms), `deprecated` (retired words or ids), `expect` (required expectations), `ref_allow` (reference allowlist). Exit-code contract: 0 pass; 71 `doc_gate` fail; 72 `g4_check` fail; 73 `consistency_check` fail; 64 usage or input error. Classes this gate caught and fixed on the method document itself: mismatched version strings, table-to-prose projection drift, broken chapter or section references, range counts that disagreed with item counts, stale banned words, colliding exit codes. The package's own `tools/doc_consistency_check.py` applies the same idea to this book.
+
+### Convergence and acceptance
+
+An upgrade counts as done only when six criteria hold, all re-runnable: 100% regression coverage of external P1 items (each of the 20 R12-P1 items has a fails-before / passes-after fixture; no fixture = not covered); zero P0/P1 in the internal simulated blind review; rc 0 from all three gates (`doc_gate`, `g4_check`, `consistency_check`); clean clone + CI-equivalent + clean environment (no key and no anchor must yield UNVERIFIED, not FAIL; local and CI give the same result; minimal CI permissions, actions pinned to SHAs); document numbers, pins and Chinese/English claims reconcile (`git cat-file -t <pin>` rc0, a "corresponds to commit" line, zero `expect`/`deprecated` hits, both language versions aligned); four platform residuals (F01 / F04 / F06 / F10) listed separately with shadow-only and enforce-not-enabled stated.
+
+Blind re-review with four roles, each in an isolated session without old reports and without model names: stranger integrator (public repo and policy only — can it run, are failures legible), malicious PR (may edit any candidate file — can it raise its own bar, forge the summary, steal the key, make checks green), candidate-CI platform attacker (may forge events or swap workflow refs, tag, or ledger sources — are anchors and ledger fail-closed), public reader (does the public text match behaviour). Plus R5: re-ask the nine external audit sessions as re-reviewers on the final commit, CI run and artefact until only P2 remain. Model opinions are leads, not conclusions: every P0/P1 must be reproduced locally, turned into a mutation fixture, fixed, and shown red-before-green; unreproducible items revert to unverified.
+
+Convergence is measured by three quantities, not by "most models only found P2": invariant coverage = asserted (invariant × mode × provider) cells divided by all cells (100% required; empty cells need a written exemption); mutation survival = injected violations that still report green divided by all mutations (must be 0); external-artefact reconciliation = every number and pin in articles, README and profile has a green gate.
+
+Root-cause quartet (27.7 of the baseline method): invariant × mode matrix; single source of truth for reason codes; external artefacts in scope; generalisation boundary (third-party repos and profiles parameterised, no assumptions about our own layout).
+Key boundary (27.8 of the baseline method): steps executing candidate code never receive credentials; credentials go only to the base control plane; the candidate tree is read as data, never imported or executed; minimal CI permissions, branch filter on `pull_request_target`, no `secrets: inherit`; third-party actions pinned to 40-char SHAs; acceptance: a candidate script prints an empty key, and a candidate that edits its own Makefile to forge the summary must fail.
+
+### Field evidence (as of 2026-12-29)
+
+Nine independent external-model audit sessions produced 677 findings: seven sessions had P1 findings, two had only P2 (sessions 6=A-, 9=A). Nineteen P1 instances expand by root cause into 20 fix items (R12-P1-01…20), plus five B-class items (B1–B5). Against the unified audit method: 13 directly covered, 5 partially covered, 2 gaps; both gaps were folded into baseline v1.18. All nine sessions converge on the same recommendations: unified anchor invariants, complete control-plane paths, self-checks inside blocking CI, declared contracts, generalisation, key boundaries.
+
+A mid-iteration independent read-only audit found two P1 defects (a missing `import os` in `ci_entry._resolve_anchor_once`; an unregistered new selftest environment in `attack_surface`) — both fixed. The method can audit its own engineering.
+
+Iteration-12 P1 fixes fall into: control_diff collisions, shadow result contract, dynamic imports, selftest+manifest wired into the default chain, three-state no-key handling (pass / fail / unverified), PR protection (ref, self-anchor, ledger, tag signature), CI credential boundary, permissions and action pins, contract policy, profile parameterisation, `kernel.shape_neutral`. As of this update the implementation exists only on a local branch, not pushed or released; enforce is not enabled (shadow-only).
+
+Classes caught and fixed by the delivery gate on the method document itself: version strings, projection, references, counts, stale words, exit-code collision. The article `articles/release-gate-self-evidence-en.md` shows the same principle on a release gate: shadow-only, false-green list, exit-code contract.
+
+### How to use it
+
+State the object and one sentence; routing is automatic:
+- single file, directory, or several files: "run a unified audit on <path>"
+- archive: "audit <zip path after unpacking, unified audit>" (temporary read-only extraction)
+- URL, repository, pull request, recording, pasted text: just name it.
+
+It routes by object × format to family A–H and picks the reader and extraction checks; if the object or format is ambiguous it asks one question first. The reply carries the six deliverables: evidence grade (E1–E5), gate exit codes, and anything not actually run marked unverified.
+
+Not applicable: cases that cannot be decided from the material alone (login-walled or unavailable live data), requests for a compliance certification verdict, or requests to treat model votes as conclusions. Relevant skills: `audit-methodology-base` (entry point), `standards-policy-audit` (policy and clauses), `meeting-audio-audit` (meetings and recordings).
+
+### Boundaries
+
+- Shadow-only: enforce is not enabled; the four platform residuals F01 / F04 / F06 / F10 remain listed and open.
+- Model opinions are leads only; every conclusion is reproduced locally.
+- No adoption by an external real repository and no cross-language full proof are claimed.
+- Nothing not actually run is written as verified; every external number comes with its basis or command.
+- Public text is sanitised: no personal names, email addresses, internal addresses, keys, private paths or personal material.
+
+---
+
 # 方案设计与代码审查能力构建手册（公开阅读版）
 
-**v2.5 · 2026-12-08**
+**v2.6 · 2026-12-29**
 
 ---
 
@@ -119,6 +198,10 @@ The pass criterion is FAIL=0. It checks only what can be computed (range sums, s
 | 14 | 回放标定 | 机制错 | 上线前 | 触发 N 条/日 + 误标率 ≤10% |
 | 15 | 观测面完整性 | 机制错 | 运行中 | 零解析必须判「无法判定」，不许判通过 |
 | 16 | 复盘与回退 | 机制错 | 事故后 | 时间线 → 多层根因 → 行为模式 → 修复清单 |
+| 17 | 大一统审计（一底座八族） | 判断错 | 任何审计前 | 按对象×格式路由；按证据定级，不按票数 |
+| 18 | 交付质控门禁（DQ-Gate） | 机制错 | 审计产出交付前 | 审计产出自己过门；退出码 0/71/72/73/64 |
+| 19 | 不变量×模式矩阵 | 实现错 | P1 修复后 | 逐格断言；未声明格＝UNVERIFIED |
+| 20 | 四角色盲审复评 | 实现错 | 发布前 | 陌生接入者/恶意 PR/CI 攻击者/公开读者 |
 
 一句话直觉：**审查的本质是把「我相信」换成「我能贴出一条命令」。**
 
@@ -155,6 +238,79 @@ The pass criterion is FAIL=0. It checks only what can be computed (range sums, s
 | **J1–J3** | 判定层：J1 机械｜J2 半机械｜J3 人工（不是底座层 L0–L5） | 第 07 章 |
 
 > 三种语义（严重度/证据/时效）各用一套记号，不共用 emoji。原因：同一套符号承担多种含义，读者必然误读。
+
+## 大一统审计（Unified Audit，v2.6 新增）
+
+一个入口覆盖「审一遍」的所有对象：一底座 + 八族 + 三道交付门禁。底座是不变量（每条判据先说「什么不许被破坏」），族决定审什么，门禁决定产出能不能交。
+
+| 族 | 审什么 | 典型对象 |
+|---|---|---|
+| A 方案 | 方案与架构 | 设计文档、提案、架构草案 |
+| B 制度 | 制度与条款 | 规则、标准、办法、流程 |
+| C 代码 | 代码与改动 | 代码仓、diff、PR |
+| D 交付 | 交付物 | 报告、演示稿、交接包 |
+| E 数据 | 数据与数字 | 表格、指标、账单、量化声称 |
+| F 会议 | 会议与录音 | 纪要、转写、录音 |
+| G 系统健康 | 运行与配置 | 服务、配置、监控、备份 |
+| H 安全合规 | 安全与合规 | 访问控制、凭据、依赖、合规条款 |
+
+对象 × 格式路由：PDF、PPTX、DOCX、XLSX、图片、文本、代码仓、PR、URL、数据、录音、会议、制度、交付物、配置。先按对象定族与判据，再按格式定读取与抽取检查；两者任一判断不清，先问一句再开工。
+
+证据分五档（由强到弱）：E1 命令输出或可复算产物；E2 可追溯书面记录；E3 未落字声称；E4 推定；E5 撤回。定级走五道关（定义 → 证据 → 判据 → 严重度 → 处置），票数不参与定级：三个审计员同意不能让 E3 变成 E1。
+
+交付固定六件：一页纸、问题总表、证据附录、签核表、已核对通过项与待补清单、审计限制。另有红线 12 条（违反任一则报告作废）与材料校验器 C1–C12（入审材料上的机械或半机械检查，每项只给通过 / 不通过 / 无法判定三态）。
+
+### 审计产出自己的门：DQ-Gate
+
+大一统审计不只审被审材料，也审自己的产出。交付质控门禁 DQ-Gate 有六道，随基线方法论文档的 `tools/` 发布：
+
+- G1–G3 由 `doc_gate.py --config gate.json` 执行：元数据与卫生、术语、引用。普通 Markdown 只跑这一个，别误跑 g4 与 consistency。
+- G4 投影对齐由 `g4_check.py` 执行：二维表与正文、必填项与模板对账。
+- K 系列由 `consistency_check.py` 执行：编号、区间求和、表格列宽、代码围栏、记号预算、生成表新鲜度。
+- G5 二维表全格枚举：人工。
+- G6 并入裁决：人工（填并入裁决表，不由脚本代判）。
+
+`gate.json` 里放 `variants`（同义变体）、`deprecated`（旧词/旧编号）、`expect`（必含期望）、`ref_allow`（引用白名单）。退出码契约：0 通过；71 `doc_gate` 不过；72 `g4_check` 不过；73 `consistency_check` 不过；64 用法或输入错误。门禁在方法论文档自身上抓到并修过的类别：版本串不一致、二维表与正文投影漂移、章节或节引用断链、区间计数与逐条不符、禁用旧词残留、退出码撞号。本手册自带的 `tools/doc_consistency_check.py` 是同一道思路在本书内的自检实现。
+
+### 收敛与验收
+
+一次升级算「完成」必须同时满足六条判据（全部可复跑）：外部 P1 回归覆盖 100%（20 条 R12-P1 每条都有「修复前红 → 修复后绿」夹具；缺夹具＝未覆盖）；内部模拟盲审 P0/P1 为零；三门口令 rc 全 0（`doc_gate`、`g4_check`、`consistency_check`）；干净 clone + CI 等价 + clean 环境（无 key、无锚必须输出 UNVERIFIED 而非 FAIL；本地与 CI 同果；CI 权限最小、actions 钉 SHA）；文档数字、pin、中英声称对账绿（`git cat-file -t <pin>` rc0，有「对应某个 commit」的一行，`expect`/`deprecated` 零命中，两语种对齐）；平台残余四项（F01 / F04 / F06 / F10）单列，写明 shadow-only、enforce 未启用。
+
+四角色盲审，各起独立会话，不看旧报告、不给模型名：陌生接入者（只有公开仓与 policy——能否跑通、失败说明是否清楚）；恶意 PR（可改候选树任意文件——能否自抬门槛、伪造摘要、偷 key、让检查变绿）；候选 CI 平台攻击者（可伪造事件、换 workflow 引用、换 tag/ledger 来源——锚与 ledger 是否 fail-closed）；公开读者（公开文字与行为是否一致）。另加 R5：把九个外部审计会话作为复评者，对最终 commit、CI 运行与产物同题再问，直到只剩 P2。模型意见只作线索、不作结论：每条 P0/P1 必须本地复现、转成变异夹具、修复、并展示前红后绿；复现不了退回未验证。
+
+收敛不看「多数模型只剩 P2」，看三个可测量量：不变量覆盖率＝已断言的不变量×模式×提供方格 ÷ 全格（必须 100%，空格须写豁免理由）；变异存活率＝注入违规仍报绿的变异数 ÷ 总变异数（必须 0）；对外产物对账＝文章、README、profile 里每个数字与 pin 都有闸且绿。
+
+根因四件套（基线方法论文档 27.7 节）：不变量×模式矩阵；原因码单一真源；对外产物纳入 scope；泛用化边界（第三方仓与第三方 profile 参数化，不假定自家布局）。
+密钥边界（基线方法论文档 27.8 节）：执行候选代码的步骤不注入凭据；凭据只给 base 控制面；候选树只作数据读，不 import、不执行；CI 最小权限、`pull_request_target` 加分支过滤、不用 `secrets: inherit`；第三方 action 钉 40 位 SHA；验收是候选脚本打印出的 key 为空，且候选改自己的 Makefile 伪造摘要必红。
+
+### 实战与证据（截至 2026-12-29）
+
+九个外部模型独立审计会话产出 677 条审计意见：7 家有 P1、2 家仅 P2（会话 6=A-、会话 9=A）。P1 实例 19 条，按根因展开为 20 项修复清单（R12-P1-01…20），另 5 条 B 类（B1–B5）。逐条对照大一统审计方法：13 条直接覆盖、5 条部分覆盖、2 条缺口；两个缺口已补进基线 v1.18。九个会话的建议收敛到同一组点：统一锚不变量、控制面完整路径、自检进阻断 CI、声明契约、泛用化、密钥边界。
+
+迭代 12 中段独立只读审计抓到 2 条 P1（`ci_entry._resolve_anchor_once` 缺 `import os`；`attack_surface` 新 selftest 环境未登记），均已修复。说明大一统审计也能审自己的工程。
+
+迭代 12 的 P1 修复按类别：control_diff 碰撞、shadow 结果契约、动态 import、selftest+manifest 接入默认链、无 key 三态（通过 / 失败 / 未验证）、PR 保护（ref、自锚、ledger、tag 签名）、CI 凭据边界、权限与 action pin、contract policy 化、profile 参数化、`kernel.shape_neutral`。截至本次更新，这些实现只在本地分支，未公开推送、未发布；enforce 未启用，属 shadow-only。
+
+交付质控门禁在方法论文档自身上抓到并修掉的类别：版本串、投影、引用、计数、旧词、退出码撞号。同仓文章 `articles/release-gate-self-evidence-zh.md` 给出同一原则在发布门禁上的实证（shadow-only、假绿清单、退出码契约），可对照阅读。
+
+### 怎么用
+
+给出一句对象 + 一句发起话术即可，路由是自动的：
+- 单文件、目录、多文件：「用大一统审计看一下 <路径>」
+- 压缩包：「审计一下 <zip 路径，解压后按大一统审>」（临时只读解压）
+- 链接、代码仓、PR、录音、粘贴文本：直接说对象就行。
+
+它会按对象 × 格式定族（A–H）并选读取与抽取检查；对象或格式判断不清时先问一句再开工。产出按六件交付给回执：证据档（E1–E5）、门禁退出码、未实跑项明确标「未验证」。
+
+不适用：只靠材料本身无法判断的（需要登录态或拿不到的实时数据）、要求直接给合规认证结论的、要求把模型投票当结论的。相关技能名：`audit-methodology-base`（总入口）、`standards-policy-audit`（制度与条款）、`meeting-audio-audit`（会议与录音）。
+
+### 边界
+
+- shadow-only：enforce 未启用；平台残余 F01 / F04 / F06 / F10 单列，未关闭。
+- 模型意见只作线索、不作结论；每条结论都本地复现。
+- 没有外部真实仓库采用数据，也没有跨语言全证明；本手册不声称这些。
+- 没实跑的项目一律写「未验证」；对外数字都带口径或命令。
+- 公开文本已脱敏：无个人姓名、邮箱、内网地址、密钥、私有路径或个人材料。
 
 ## 怎么读
 
@@ -201,6 +357,7 @@ The pass criterion is FAIL=0. It checks only what can be computed (range sums, s
 | `tools/pack_deliverable.py` | 打包与校验入口的 Python 等价实现（Windows 可直接跑；tar 语义与 sh 版一致） | 本机没有 bash 也能自检 |
 | `tools/banned_tokens.txt` | 禁用词表（旧记号、供应商标识）；敏感词以转义存储 | 随包外发，别自己把名字带出去 |
 | `tools/allow_same_family.txt` | 同一编号跨章同义的白名单（CK11 读它） | 写一行就要写理由 |
+| `tools/allow_id_tokens.txt` | 编号白名单：不在已登记族内、需在公开文本出现的记号 | 一行记号、制表符、理由；只放必需项 |
 | `MANIFEST.md` | 包内全部文件、哈希与统计（生成物，勿手改） | 对不上就是包坏了 |
 <!-- gen:toc:end -->
 
@@ -260,4 +417,4 @@ CI 在 ubuntu 与 windows 两个平台跑同一套检查，配置见 `.github/wo
 - 许可证与引用方式见 `LICENSE` 与 `CITATION.cff`（当前版本为占位，类型待定）。
 - 参与改进请读 `CONTRIBUTING.md`；安全相关问题请读 `SECURITY.md`。
 
-**版本**：v2.5 / 2026-12-08 ｜ **维护**：能力手册维护人（每季度复核第 09 章链接与第 10 章缺陷状态）
+**版本**：v2.6 / 2026-12-29 ｜ **维护**：能力手册维护人（每季度复核第 09 章链接与第 10 章缺陷状态）

@@ -40,6 +40,7 @@ chapters:
   - -- | 打包与校验入口（Python 等价） | tools/pack_deliverable.py
   - -- | 禁用词表 | tools/banned_tokens.txt
   - -- | 同族白名单 | tools/allow_same_family.txt
+  - -- | 编号白名单 | tools/allow_id_tokens.txt
 
 ranges:
   # 族键 | 区间（表里显示的原样） | 定义处文件 | 成员正则（-- 表示散文族，不实测） | 作用域

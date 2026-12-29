@@ -2,7 +2,7 @@
 
 > This chapter does one thing only: **mark the places you will trip over before you trip over them.**
 > No process narrative, no "we'll fix it later." Each entry states: defect / impact / status / mitigation.
-> Version: v2.5 (2026-12-08). Status updated entry by entry at next quarter's review.
+> Version: v2.6 (2026-12-29). Status updated entry by entry at next quarter's review.
 
 ---
 

@@ -1,10 +1,10 @@
 # MANIFEST
 
-版本：v2.5
+版本：v2.6
 
 统计口径：包内**全部文件**（含 .sh/.txt 等附件，含 MANIFEST.md 自身）；字符数 = Unicode 码点；清单表不列 MANIFEST 自身（自引用），但文件数与字数**含**它。附件也要有哈希，否则解包比对会漏。
 
-文件数：59（46 md + 13 附件，含 MANIFEST 自身）｜正文总字符：404,037｜术语表条目：53
+文件数：60（46 md + 14 附件，含 MANIFEST 自身）｜正文总字符：418,681｜术语表条目：53
 
 | 文件（不含 MANIFEST 自身） | 字节 | 字符 | sha256(前16) |
 |---|---:|---:|---|
@@ -19,14 +19,14 @@
 | `07-验证与实验.md` | 12,223 | 5,595 | `4a007d4d824d1984` |
 | `08-运行可信度.md` | 10,888 | 4,937 | `f6c124c404bb0aa1` |
 | `09-参考材料.md` | 10,249 | 6,630 | `b6e088c7948b3d43` |
-| `10-已知缺陷.md` | 6,446 | 2,956 | `5be5736d57a45f59` |
+| `10-已知缺陷.md` | 6,446 | 2,956 | `008bfb1bc1e4d54f` |
 | `11-落地路线.md` | 9,267 | 4,313 | `4a40135d483c0a22` |
 | `12-资产清单.md` | 5,852 | 2,998 | `4d51d73123ee0896` |
 | `13-术语表.md` | 12,963 | 6,438 | `5a2c57c82771093f` |
 | `CITATION.cff` | 683 | 449 | `62e6cb37d7af87ff` |
 | `CONTRIBUTING.md` | 2,455 | 1,059 | `5414b95a8b3b4653` |
 | `LICENSE` | 491 | 491 | `4e225ae9d80cc169` |
-| `README.md` | 19,167 | 12,581 | `b7f4a333cde7f540` |
+| `README.md` | 38,339 | 26,819 | `f4a87e94e7232f7e` |
 | `SECURITY.md` | 1,738 | 646 | `e6512de6dcdea122` |
 | `assets/t1-方案假设表.md` | 1,693 | 854 | `7ac83f354c06fe86` |
 | `assets/t2-审查发现登记表.md` | 2,262 | 1,168 | `609484d406f73667` |
@@ -44,7 +44,7 @@
 | `en/07-verification.md` | 15,838 | 15,730 | `2a3676cf6b35285f` |
 | `en/08-runtime-trust.md` | 14,007 | 13,892 | `d256a4fbb2bcbdcf` |
 | `en/09-references.md` | 11,771 | 11,742 | `6663a8b87af79573` |
-| `en/10-known-gaps.md` | 8,251 | 8,209 | `7a412d4a9fc1fea9` |
+| `en/10-known-gaps.md` | 8,251 | 8,209 | `d71a83c255f41281` |
 | `en/11-rollout.md` | 11,920 | 11,834 | `53aaf52fe94ce4c1` |
 | `en/12-assets.md` | 7,106 | 6,998 | `a163c12a17fd9a28` |
 | `en/13-glossary.md` | 17,131 | 17,000 | `9a2235623f1d0b1e` |
@@ -56,6 +56,7 @@
 | `en/templates/t4-criteria-freeze.md` | 2,117 | 2,111 | `9ae21137facd5f70` |
 | `en/templates/t5-postmortem.md` | 2,815 | 2,806 | `c6834ed429e4785e` |
 | `en/templates/t6-adoption-checklist.md` | 3,727 | 3,701 | `bab0bced55ec7d8f` |
+| `tools/allow_id_tokens.txt` | 363 | 165 | `835f30e591ccccb8` |
 | `tools/allow_same_family.txt` | 262 | 116 | `bdfeca5314288567` |
 | `tools/banned_tokens.txt` | 514 | 226 | `672861acf60b0bd1` |
 | `tools/check_registry.py` | 4,001 | 2,318 | `62f4afa0c1d531e6` |
@@ -64,5 +65,5 @@
 | `tools/gen_tables.py` | 20,520 | 16,924 | `ba6c866e9c03ba0d` |
 | `tools/pack_deliverable.py` | 6,133 | 5,260 | `b02320647d200c88` |
 | `tools/pack_deliverable.sh` | 3,782 | 2,925 | `41e1e3f56353e7b7` |
-| `tools/registry.yaml` | 3,414 | 2,281 | `55a599782c37f059` |
-| `tools/toc_meta.json` | 5,327 | 3,287 | `3e5706548dbd3a51` |
+| `tools/registry.yaml` | 3,467 | 2,324 | `2810ad8d3e0a39f8` |
+| `tools/toc_meta.json` | 5,544 | 3,420 | `4e386534dfd19400` |
