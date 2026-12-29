@@ -1,5 +1,7 @@
 # Design & Code Review Capability Playbook — public reading edition
 
+> Public, desensitised reading edition — some internal details are intentionally omitted; information loss is possible.
+
 **v2.6 · 2026-12-29** ｜ [中文版 ↓](#方案设计与代码审查能力构建手册公开阅读版) ｜ English chapters: [`en/`](en/00-overview.md)
 
 ## What this is
@@ -131,7 +133,7 @@ Key boundary (27.8 of the baseline method): steps executing candidate code never
 
 ### Field evidence (as of 2026-12-29)
 
-Nine independent external-model audit sessions produced 677 findings: seven sessions had P1 findings, two had only P2 (sessions 6=A-, 9=A). Nineteen P1 instances expand by root cause into 20 fix items (R12-P1-01…20), plus five B-class items (B1–B5). Against the unified audit method: 13 directly covered, 5 partially covered, 2 gaps; both gaps were folded into baseline v1.18. All nine sessions converge on the same recommendations: unified anchor invariants, complete control-plane paths, self-checks inside blocking CI, declared contracts, generalisation, key boundaries.
+Nine independent external audit sessions (model identity not recorded) reviewed the pre-fix baseline commit 6774267: seven reported P1 findings and two reported only P2. Nineteen P1 instances expand by root cause into 20 fix items (R12-P1-01…20), carried forward in five batches B1–B5. Against the unified audit method: 13 directly covered, 5 partially covered, 2 gaps; both gaps were folded into baseline v1.18. All nine sessions converge on the same recommendations: unified anchor invariants, complete control-plane paths, self-checks inside blocking CI, declared contracts, generalisation, key boundaries.
 
 A mid-iteration independent read-only audit found two P1 defects (a missing `import os` in `ci_entry._resolve_anchor_once`; an unregistered new selftest environment in `attack_surface`) — both fixed. The method can audit its own engineering.
 
@@ -161,6 +163,8 @@ Not applicable: cases that cannot be decided from the material alone (login-wall
 ---
 
 # 方案设计与代码审查能力构建手册（公开阅读版）
+
+> 脱敏公开版：部分内部细节有意省略，可能造成信息损失。
 
 **v2.6 · 2026-12-29**
 
@@ -285,7 +289,7 @@ Not applicable: cases that cannot be decided from the material alone (login-wall
 
 ### 实战与证据（截至 2026-12-29）
 
-九个外部模型独立审计会话产出 677 条审计意见：7 家有 P1、2 家仅 P2（会话 6=A-、会话 9=A）。P1 实例 19 条，按根因展开为 20 项修复清单（R12-P1-01…20），另 5 条 B 类（B1–B5）。逐条对照大一统审计方法：13 条直接覆盖、5 条部分覆盖、2 条缺口；两个缺口已补进基线 v1.18。九个会话的建议收敛到同一组点：统一锚不变量、控制面完整路径、自检进阻断 CI、声明契约、泛用化、密钥边界。
+九场独立外部审计会话（模型型号未标注）审计了修复前基线提交 6774267：7 场报出 P1、2 场仅报 P2。P1 实例 19 条，按根因展开为 20 项修复清单（R12-P1-01…20），按 B1–B5 五批推进。逐条对照大一统审计方法：13 条直接覆盖、5 条部分覆盖、2 条缺口；两个缺口已补进基线 v1.18。九场会话的建议收敛到同一组点：统一锚不变量、控制面完整路径、自检进阻断 CI、声明契约、泛用化、密钥边界。
 
 迭代 12 中段独立只读审计抓到 2 条 P1（`ci_entry._resolve_anchor_once` 缺 `import os`；`attack_surface` 新 selftest 环境未登记），均已修复。说明大一统审计也能审自己的工程。
 
