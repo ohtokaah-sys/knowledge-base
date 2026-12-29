@@ -2,14 +2,14 @@
 
 > The Chinese version is the normative source: [release-gate-self-evidence-zh.md](release-gate-self-evidence-zh.md). This article states only what can be re-run from the public repository and CI readbacks; model opinions, disabled enforcement, and unmeasured generalization are not presented as conclusions.
 >
-> **This article corresponds to qing-plugins commit `3fbf7dc6aa33a4fc3e64d1c16a6589243c39f336`** (short `3fbf7dc`; pushed to remote main — `git ls-remote origin main` read back this SHA on 2026-12-30; 64 commits relative to `6774267`, where T12-11 = push-event bootstrap fix making gate.yml checkout `event.after`; code baseline `e3edb78` = iteration 12 T12-9+T12-10 fixes merged).
+> **This article corresponds to qing-plugins commit `9f10b1b21eddc735f575bf5ff54c52d54244908c`** (short `9f10b1b`; pushed to remote main — `git ls-remote origin main` read back this SHA on 2026-12-30; 66 commits relative to `6774267`: code baseline `e3edb78` = iteration 12 T12-9+T12-10, T12-7 doc commit `5a0e1b0`, T12-11 = push-event bootstrap fix making gate.yml checkout `event.after`, T12-12 = t4c1/t4dfix2 static-audit sync to the T12-11 push rule; full runner 47/42/0/5 in 369.7s per maintainer readback).
 >
 > To re-run, check out that commit first (local clone example; after it is pushed you can also `git fetch origin <sha>`):
 >
 > ```bash
 > git clone https://github.com/ohtokaah-sys/qing-plugins.git
 > cd qing-plugins
-> git checkout 3fbf7dc6aa33a4fc3e64d1c16a6589243c39f336
+> git checkout 9f10b1b21eddc735f575bf5ff54c52d54244908c
 > ```
 
 ## TL;DR
@@ -56,7 +56,7 @@ All numbers below were measured (or read back from the maintainer's run) on code
 
 - **47 gate self-test modules** (`ls tools/gate/*_selftest.py | wc -l` = 47); full runner: the maintainer's verify4 run on `e3edb78` printed `total=47 pass=42 fail=0 unverified=5` (360.3s, key=unset); the 5 UNVERIFIED are name-hygiene HMAC-key related (expected, not failures). Iteration 12 T12-9 once introduced 8 failures; T12-10 fixed them and merged into main.
 - **GateManifest** has 33 items and 10 check modules, `python3 -m tools.gate.manifest --check` → `MANIFEST-CHECK OK` rc0; declared set = executed set = CI set; the lock matches `HEAD` (an intermediate commit once changed the battery fixture without regenerating the lock, making HEAD fail its own `manifest --check` rc1; an audit caught it and it was fixed).
-- **CI**: on remote main `6774267`, the six required contexts (`portable` 3.10/3.11/3.12, `secrets`, `full`, `evidence`) were green and produced a non-empty artifact; the final HEAD `3fbf7dc` is pushed to remote main (confirmed by `git ls-remote origin main` on 2026-12-30); **CI results on that SHA and artifact byte sizes were not read back this round (unverified)**.
+- **CI**: on remote main `6774267`, the six required contexts (`portable` 3.10/3.11/3.12, `secrets`, `full`, `evidence`) were green and produced a non-empty artifact; the final HEAD `9f10b1b` is pushed to remote main (confirmed by `git ls-remote origin main` on 2026-12-30); **CI results on that SHA and artifact byte sizes were not read back this round (unverified)**.
 - **Quality**: `quality_checks.py --assert-debt` → `files=199 grandfathered=0 hard_fail=0`, `DEBT now=0 baseline=0`, rc0; no threshold changes or `noqa` used to buy green.
 - **PR contract self-test**: `python3 tools/pr_gate_checks.py --selftest` → `ALL PASS` rc0.
 - **Attack-surface battery**: `python3 tests/generalization/attack_battery.py --tree . --gate` → `controls_ok=True reproduced=0 guarded=28 error=0` rc0.
@@ -69,7 +69,7 @@ Re-run (with `GATE_NAME_ALIAS_KEY`; without a key the name check fails closed rc
 ```bash
 git clone https://github.com/ohtokaah-sys/qing-plugins.git
 cd qing-plugins
-git checkout 3fbf7dc6aa33a4fc3e64d1c16a6589243c39f336
+git checkout 9f10b1b21eddc735f575bf5ff54c52d54244908c
 export GATE_NAME_ALIAS_KEY=...   # local/CI secret only; never in the repo
 python3 -m tools.gate.manifest --check
 python3 tools/check_name_hygiene.py
@@ -96,7 +96,7 @@ We no longer accept "one single-session review said 0 P0/P1, so ship it". We use
 - **Five gates for severity**: criterion holds, evidence grade sufficient (P0 requires E1), anchor verifiable, evidence sufficiency, no red-team objection (an objected P0 becomes "pending"). Unverified items are never written as verified.
 - **Three gate commands + rc semantics**: doc gate `doc_gate` rc=71, `g4_check` rc=72, `consistency_check` rc=73 (no collision with review items 1–12 rc); the five qing markdown files returned doc_gate rc 0.
 - **DQ-Gate G1–G6**: G1 metadata/layout, G2 terminology, G3 references, G4 projection alignment, G5 full-cell enumeration (manual), G6 merge ruling; G6 is a merge/summary (the DQ-Gate chapter), not a replacement for methodology sections 3.3 / 3.4 / 12.2 / 12.3; gate self-evidence is logged as command × config × result.
-- **Code mode and staleness**: code mode uses `page=C` + `loc=path:line`, fingerprint = commit sha, stale as soon as the commit changes; hence this article pins commit `3fbf7dc` as the numeric anchor.
+- **Code mode and staleness**: code mode uses `page=C` + `loc=path:line`, fingerprint = commit sha, stale as soon as the commit changes; hence this article pins commit `9f10b1b` as the numeric anchor.
 
 This is not "audit until nothing is found"; it is: **within the declared scope (shadow-only), known P0/P1 are cleared, every finding has evidence and a fixture, and remaining P2s/platform residuals are accounted for, then stop.**
 
@@ -112,6 +112,6 @@ This is not "audit until nothing is found"; it is: **within the declared scope (
 
 ## References
 
-- Repository: <https://github.com/ohtokaah-sys/qing-plugins> (this article corresponds to commit `3fbf7dc6aa33a4fc3e64d1c16a6589243c39f336`)
+- Repository: <https://github.com/ohtokaah-sys/qing-plugins> (this article corresponds to commit `9f10b1b21eddc735f575bf5ff54c52d54244908c`)
 - The old history exists only as a private archive for audit traceability and is not publicly accessible; the public repo keeps only clean history.
 - Related upstream catalog PR (public): <https://github.com/NousResearch/hermes-agent/pull/173487>

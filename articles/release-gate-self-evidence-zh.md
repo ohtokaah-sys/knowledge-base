@@ -2,14 +2,14 @@
 
 > 中文为规范源，英文版见 [release-gate-self-evidence-en.md](release-gate-self-evidence-en.md)。本文只陈述在公开仓库与 CI 回读中能复跑的事实；未把模型意见、未启用的强制门禁或未经测量的泛化写成结论。
 >
-> **本文对应 qing-plugins 提交 `3fbf7dc6aa33a4fc3e64d1c16a6589243c39f336`**（短 `3fbf7dc`，已 push 到远端 main：`git ls-remote origin main` 2026-12-30 回读为该 SHA；相对 `6774267` 共 64 个提交，其中 T12-11 = push 事件 bootstrap 修复 gate.yml checkout `event.after`；代码基线 `e3edb78` = 迭代12 T12-9+T12-10 修复并入）。
+> **本文对应 qing-plugins 提交 `9f10b1b21eddc735f575bf5ff54c52d54244908c`**（短 `9f10b1b`，已 push 到远端 main：`git ls-remote origin main` 2026-12-30 回读为该 SHA；相对 `6774267` 共 66 个提交：代码基线 `e3edb78` = 迭代12 T12-9+T12-10，T12-7 文档提交 `5a0e1b0`，T12-11 = push 事件 bootstrap 修复 gate.yml checkout `event.after`，T12-12 = t4c1/t4dfix2 静态审计同步到 T12-11 push 规则；全量 runner 47/42/0/5 369.7s 为主控回显）。
 >
 > 复跑时先 checkout 该提交（本地 clone 示例；已 push 后也可 `git fetch origin <sha>`）：
 >
 > ```bash
 > git clone https://github.com/ohtokaah-sys/qing-plugins.git
 > cd qing-plugins
-> git checkout 3fbf7dc6aa33a4fc3e64d1c16a6589243c39f336
+> git checkout 9f10b1b21eddc735f575bf5ff54c52d54244908c
 > ```
 
 ## TL;DR
@@ -56,7 +56,7 @@
 
 - **47 个门禁自测模块**（`ls tools/gate/*_selftest.py | wc -l` = 47）；全量 runner：主控 verify4 在 `e3edb78` 回显 `total=47 pass=42 fail=0 unverified=5`（360.3s，key=unset）；5 个 UNVERIFIED 为名称卫生 HMAC key 相关（预期，不是失败）。迭代12 T12-9 曾引入 8 个失败，T12-10 修复后并入主线。
 - **GateManifest** 33 项、10 个 check 模块，`python3 -m tools.gate.manifest --check` → `MANIFEST-CHECK OK` rc0；声明集合 = 实际执行集合 = CI 集合；`lock` 与 `HEAD` 一致（曾在中间提交因只改 battery 未重生成 lock 而 HEAD 自身 `manifest --check` rc1，被审计抓到后修复）。
-- **CI**：远端 main `6774267` 上 6 个 required contexts（`portable` 3.10/3.11/3.12、`secrets`、`full`、`evidence`）曾全绿并产出非空 artifact；最终 HEAD `3fbf7dc` 已 push 到远端 main（2026-12-30 `git ls-remote origin main` 回读确认），**CI 在该 SHA 上的结果与 artifact 字节本轮未回读（未核对）**。
+- **CI**：远端 main `6774267` 上 6 个 required contexts（`portable` 3.10/3.11/3.12、`secrets`、`full`、`evidence`）曾全绿并产出非空 artifact；最终 HEAD `9f10b1b` 已 push 到远端 main（2026-12-30 `git ls-remote origin main` 回读确认），**CI 在该 SHA 上的结果与 artifact 字节本轮未回读（未核对）**。
 - **质量**：`quality_checks.py --assert-debt` → `files=199 grandfathered=0 hard_fail=0`，`DEBT now=0 baseline=0` rc0；没有通过改阈值/加 `noqa` 凑绿。
 - **PR 契约自测**：`python3 tools/pr_gate_checks.py --selftest` → `ALL PASS` rc0。
 - **攻击面电池**：`python3 tests/generalization/attack_battery.py --tree . --gate` → `controls_ok=True reproduced=0 guarded=28 error=0` rc0。
@@ -69,7 +69,7 @@
 ```bash
 git clone https://github.com/ohtokaah-sys/qing-plugins.git
 cd qing-plugins
-git checkout 3fbf7dc6aa33a4fc3e64d1c16a6589243c39f336
+git checkout 9f10b1b21eddc735f575bf5ff54c52d54244908c
 export GATE_NAME_ALIAS_KEY=...   # 仅本地/CI secret，不写入仓库
 python3 -m tools.gate.manifest --check
 python3 tools/check_name_hygiene.py
@@ -96,7 +96,7 @@ python3 tests/generalization/attack_battery.py --tree . --gate
 - **五道关定级**：判据成立、证据等级够（P0 需 E1）、锚点可核、证据充分性、无红队异议（有异议的 P0 降“待核”）。本文不把未复跑项写成已验证。
 - **三门口令 + rc 语义**：文档门 `doc_gate` rc=71、`g4_check` rc=72、`consistency_check` rc=73（与复核 1–12 的 rc 不撞号）；本次 qing 的 5 篇 md 的 doc_gate rc 均为 0。
 - **DQ-Gate G1–G6**：G1 元数据/版式、G2 术语、G3 引用、G4 投影对齐、G5 全格枚举（人工）、G6 并入裁决；G6 是“并入汇总”（DQ-Gate 章），不取代方法论第 3.3 / 3.4 / 12.2 / 12.3 节；门禁自证记录用“命令×配置×结果”留痕。
-- **代码模式与 STALE**：代码模式 `page=C` + `loc=path:line`、指纹=commit sha，commit 变即作废；因此本文钉死 commit `3fbf7dc` 作为数字锚。
+- **代码模式与 STALE**：代码模式 `page=C` + `loc=path:line`、指纹=commit sha，commit 变即作废；因此本文钉死 commit `9f10b1b` 作为数字锚。
 
 这不是“审计到没有发现问题”，而是：**在明确范围（shadow-only）内，已知 P0/P1 清零、每条发现都有证据与夹具、剩余 P2 与平台残余有账，才允许停。**
 
@@ -112,6 +112,6 @@ python3 tests/generalization/attack_battery.py --tree . --gate
 
 ## 参考
 
-- 仓库：<https://github.com/ohtokaah-sys/qing-plugins>（本文对应 commit `3fbf7dc6aa33a4fc3e64d1c16a6589243c39f336`）
+- 仓库：<https://github.com/ohtokaah-sys/qing-plugins>（本文对应 commit `9f10b1b21eddc735f575bf5ff54c52d54244908c`）
 - 旧历史私有归档仅用于审计追溯，不提供公开访问；公开仓只保留干净历史。
 - 相关上游条目 PR（Hermes 插件目录，公开）：<https://github.com/NousResearch/hermes-agent/pull/173487>
