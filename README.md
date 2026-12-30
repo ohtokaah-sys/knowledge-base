@@ -32,6 +32,7 @@
 
 ### LLM 评测方法
 
+- [技能库的意图路由：一次负结果与可复跑的评测方法](articles/intent-routing-negative-result-zh.md)——294 个 skill 全量注入 14,735 字符（≈3.7–5.3k tokens）；预筛 recall@1 3.3%/15.4%/21.1%；历史加载标签与独立判据一致率 50%，双人复核一致率 66.7% → 结论：不做路由，重启条件是双人一致率 ≥85% 的考题集（[English](articles/intent-routing-negative-result-en.md)）
 - [人格模拟器三期预登记评测：结论是不能替本人做判断](articles/persona-simulation-eval.md)——七阶段预登记评测、三判者双序与两次重复；负结果不翻案、一项未复现并列，附 2 张图与脱敏聚合复核包（`repro/persona-simulation-eval/`，只含 Phase 4 聚合数字，不含 Phase 1 原始明细）
 
 ## 关于
