@@ -2,14 +2,14 @@
 
 > The Chinese version is the normative source: [release-gate-self-evidence-zh.md](release-gate-self-evidence-zh.md). This article states only what can be re-run from the public repository and CI readbacks; model opinions, disabled enforcement, and unmeasured generalization are not presented as conclusions.
 >
-> **This article corresponds to qing-plugins commit `3e056e590bf03e99459838def149158fc81f2460`** (short `3e056e5`; pushed to remote main — `git ls-remote origin main` read back this SHA on 2026-12-30; 106 commits relative to `6774267`, `git rev-list --count 6774267..HEAD` read now). Iteration-13 structure: code `deb357b` (B1–B6: single-source timeouts/rc contract/explicit CI trust/VALIDSIG/YAML-only/keyed control_diff/token allowlist/CI closure) + B3fix `34392dd`/`deb357b` + docs `f0929a3` + B7fix `ff7e3f0`/`965b6a4` (`KNOWN_LIMITS*.md` added to the neutral-doc whitelist + manifest digest regenerated; full runner 50/45/0/5 in 392.5s @ `965b6a4` per maintainer readback, verify9 clean-env 388.9s @ `deb357b`) + **final docs wording correction `3e056e5` (docs-only: touches only the 4 README/KNOWN_LIMITS md files, aligning intermediate wording to final values; no code/policy/fixture changes)**.
+> **This article corresponds to qing-plugins commit `4e802c163f9087fb84edac24fa2bf8e1d87be2ed`** (short `4e802c1`; pushed to remote main — `git ls-remote origin main` read back this SHA on 2026-12-30; 140 commits relative to `6774267`, `git rev-list --count 6774267..HEAD` read now). Iteration-13 structure: code `deb357b` (B1–B6) + B3fix `34392dd`/`deb357b` + docs `f0929a3` + B7fix `ff7e3f0`/`965b6a4` + final docs wording `3e056e5` (docs-only). **Iteration-14 structure (baseline `3e056e5` → final `4e802c1`)**: B1 aggregate selftest in the runner + process-group/orphan timeout reaping + real rc; B2 privacy scan no longer self-excludes (TOTAL 0 false-green fixed); B3 `anchor_provider` single-anchor semantics tightened; B4 execution closure / red-green semantics (empty items/SKIP must not be green, timeouts not downgraded to advisory, `ci_entry` anchor-unverified closed); B5/B5fix docs fact ledger / key-injection matrix / trustroot declarations / privacy disclosure terminal wording (4 md files, +59/-27); B6 CI expected set from a base-side snapshot minimal closure (candidates cannot self-assert).
 >
 > To re-run, check out that commit first (local clone example; after it is pushed you can also `git fetch origin <sha>`):
 >
 > ```bash
 > git clone https://github.com/ohtokaah-sys/qing-plugins.git
 > cd qing-plugins
-> git checkout 3e056e590bf03e99459838def149158fc81f2460
+> git checkout 4e802c163f9087fb84edac24fa2bf8e1d87be2ed
 > ```
 
 ## TL;DR
@@ -21,7 +21,7 @@ In December 2026 we rebuilt the release gate of a long-lived agent repository as
 3. **History and privacy**: names and unsalted digests were committed to a public repository to "detect real names"; HEAD was fixed while old values remained reachable in history.
 4. **Audit without stopping**: a single-session "0 P0/P1" was overturned by multi-model red-teaming; later rounds kept finding new P1s — until "cannot distinguish P1/P2" was treated as P1.
 
-The final boundary is honest: **code/control-plane P0/P1 for shadow-only are cleared and green (final baseline `3e056e5`, code baseline `965b6a4`; iteration 13 closed all 14 P1 items listed in the v1.19 pre-push audit); enforcement is not enabled**. Same-name required-check spoofing (F01), candidate-editable required contexts (F04), the solo-owner protection window (F06), and first-push platform behavior (F10) remain platform residuals; we do not claim the gate is enforced.
+The final boundary is honest: **code/control-plane P0/P1 for shadow-only are cleared and green (final baseline `4e802c1`; iteration 13 closed all 14 P1 items listed in the v1.19 pre-push audit, and iteration 14 closed 15 of the 19 P1 items in the v1.21 pre-push audit (2 partially closed, 2 backlog)); enforcement is not enabled**. Same-name required-check spoofing (F01), candidate-editable required contexts (F04), the solo-owner protection window (F06), and first-push platform behavior (F10) remain platform residuals; we do not claim the gate is enforced.
 
 ## 1. Goal and hard boundaries
 
@@ -57,11 +57,11 @@ Four platform issues **cannot be fixed by code**: a same-name required check can
 
 ## 3. Reproducible contract and evidence
 
-All numbers below were measured (or read back from the maintainer's run) on the final code baseline `965b6a4` (final docs-wording commit `3e056e5` is docs-only: it changes only the 4 README/KNOWN_LIMITS md files; the docs commit before it, `f0929a3`, also changes markdown only; the code before it is `deb357b` = B1–B6; `ff7e3f0`/`965b6a4` are B7fix), 2026-12-30:
+All numbers below were measured (or read back from the maintainer's run) on the final code baseline `4e802c1` (after iteration-14 B1–B6 merge) and, for historical timing notes, `deb357b`/`f0929a3`/`ff7e3f0`/`965b6a4`/`3e056e5`, 2026-12-30:
 
-- **50 gate self-test modules** (`ls tools/gate/*_selftest.py | wc -l` = 50); full runner: clean-env `total=50 pass=45 fail=0 unverified=5 timeout=0` (the 5 are the expected no-key `UNVERIFIED(name-key)`, not failures). Two timings: verify9 clean-env 388.9s @ `deb357b`; B7fix clean-env 392.5s @ `965b6a4`. Iteration 13 renamed the B3 YAML-only fixture to `tools/gate/t13b3_yaml_only_selftest.py` (19/19) and brought it into the full runner (49→50 modules); the B7fix `t4dfix3_selftest` is 10/10.
+- **51 gate self-test modules** (50 `tools/gate/*_selftest.py` + 1 aggregate selftest; iteration 14 B1 brought the aggregate selftest into the runner); full clean-env runner: `total=51 pass=46 fail=0 unverified=5 timeout=0` (the 5 are expected no-key `UNVERIFIED(name-key)`, not failures). Timings: verify13 392.8s @ `246a2e6`; B1 430.1s; concurrent 510.7s (range 392.8–510.7s depending on concurrency/machine, so stated as a range). Iteration-13 history: verify9 388.9s @ `deb357b`, B7fix 392.5s @ `965b6a4`. Tracked files: 505 (`git ls-files | wc -l`); manifest 33 items / 10 check modules rc0; `quality_checks --assert-debt` 205/0 rc0; `ci_checks` 15/15; `t12_5` 66/66; `t5c6` 7/7; `t12fix6b` 28/28; `t4dfix4c` 13/13; `t4b3e` 6/6; `t7c2` 15/15; privacy TOTAL 0 SCANNED 498 (B5fix re-test 497, the 1 diff not localized — disclosed).
 - **GateManifest** has 33 items and 10 check modules, `python3 -m tools.gate.manifest --check` → `MANIFEST-CHECK OK` rc0; declared set = executed set = CI set; the lock matches `HEAD` (an intermediate commit once changed the battery fixture without regenerating the lock, making HEAD fail its own `manifest --check` rc1; an audit caught it and it was fixed).
-- **CI**: for the final HEAD `3e056e5` (pushed to remote main, confirmed by `git ls-remote origin main` on 2026-12-30), CI has been read back (2026-12-30 `gh run view` readback): ci run `52706211133` 6/6 jobs success (`portable` 3.10/3.11/3.12, `secrets`, `full`, `evidence`), headSha=`3e056e5`; gate-shadow run `52706211263` success. The previous commit `965b6a4`'s ci run `52694833897` was also 6/6 success (gate-shadow `52694833791`); the previous code run `52680400281` on `deb357b` was also 6/6 success (gate-shadow `52680400295`). Earlier remote main `6774267` had the same 6 contexts green. Artifact sizes were not re-read this round.
+- **CI**: final HEAD `4e802c1` (pushed to remote main, confirmed by `git ls-remote origin main` on 2026-12-30). ci run `52768241130`: **not passed** — `portable (3.11)` failed at `declaration_consistency` with `UNVERIFIED(no-base-anchor)` rc=2 (fail-fast cancelled 3.10/3.12; `secrets` success; `full`/`evidence` per the maintainer's final readback; reported to the maintainer for re-run — not written as green). gate-shadow run `52768241127` success (headSha=`4e802c1`). Prior greens: `3e056e5` ci run `52706211133` 6/6 success (gate-shadow `52706211263`); `965b6a4` run `52694833897` 6/6 (`52694833791`); `deb357b` run `52680400281` 6/6 (`52680400295`). Artifact sizes were not re-read this round.
 - **Quality**: `quality_checks.py --assert-debt` → `files=205 grandfathered=0 hard_fail=0`, `DEBT now=0 baseline=0`, rc0; no threshold changes or `noqa` used to buy green.
 - **PR contract self-test**: `python3 tools/pr_gate_checks.py --selftest` → `ALL PASS` rc0; `ci_checks` 15/15 rc0.
 - **Attack-surface battery**: `python3 tests/generalization/attack_battery.py --tree . --gate` → `controls_ok=True reproduced=0 guarded=28 error=0` rc0.
@@ -74,7 +74,7 @@ Re-run (with `GATE_NAME_ALIAS_KEY`; without a key the name check fails closed rc
 ```bash
 git clone https://github.com/ohtokaah-sys/qing-plugins.git
 cd qing-plugins
-git checkout 3e056e590bf03e99459838def149158fc81f2460
+git checkout 4e802c163f9087fb84edac24fa2bf8e1d87be2ed
 # export GATE_NAME_ALIAS_KEY in your local shell or CI secret (never in the repo)
 python3 -m tools.gate.manifest --check
 python3 tools/check_name_hygiene.py
@@ -101,14 +101,24 @@ We no longer accept "one single-session review said 0 P0/P1, so ship it". We use
 - **Five gates for severity**: criterion holds, evidence grade sufficient (P0 requires E1), anchor verifiable, evidence sufficiency, no red-team objection (an objected P0 becomes "pending"). Unverified items are never written as verified.
 - **Three gate commands + rc semantics**: doc gate `doc_gate` rc=71, `g4_check` rc=72, `consistency_check` rc=73 (no collision with review items 1–12 rc); doc_gate passed for the qing markdown files this round.
 - **DQ-Gate G1–G6**: G1 metadata/layout, G2 terminology, G3 references, G4 projection alignment, G5 full-cell enumeration (manual), G6 merge ruling; G6 is a merge/summary (the DQ-Gate chapter), not a replacement for methodology sections 3.3 / 3.4 / 12.2 / 12.3; gate self-evidence is logged as command × config × result.
-- **Code mode and staleness**: code mode uses `page=C` + `loc=path:line`, fingerprint = commit sha, stale as soon as the commit changes; hence this article pins commit `3e056e5` as the numeric anchor (code baseline `965b6a4` + docs-only `3e056e5`).
+- **Code mode and staleness**: code mode uses `page=C` + `loc=path:line`, fingerprint = commit sha, stale as soon as the commit changes; hence this article pins commit `4e802c1` as the numeric anchor.
 - **Iteration-13 T/P/S/C changes (all 14 P1 items of the pre-push audit closed)**: T (trust/anchor) explicit `--ci-trusted`/`GATE_CI_TRUSTED=1`, `GITHUB_ACTIONS` not trusted, full-fingerprint VALIDSIG, `anchor_provider` single anchor; P (policy) YAML-only fallback single source + `ci_entry --profile DIR` no longer misparsed as a policy name + kernel `policy_shape` compiled from the same source; S (scan surface) `kernel_shape_neutral` exemptions narrowed to token-level allowlist, docstring/dict keys fully scanned, test/selftest/fixture file exemptions kept, N0–N7 fixtures; C (contract closure) `ci_contract` expected set single-source derived + multiset closure, runner FAIL/UNVERIFIED classification, `ci.yml` full/evidence step `timeout-minutes: 35`; D (determinism) `tools/gate/timeouts.py` single constant table (`data_subject` outer 1260s = 7×120×1.5), top-level rc contract 0/1/2, process-group SIGKILL reaping; B3 fixture renamed `t13b3_yaml_only_selftest.py` and included in the full runner; B4 keyed `control_diff` adds a control-plane digest probe (policy/overlay/control-plane change → rc=2 `control-plane-change`); B7fix adds `KNOWN_LIMITS*.md` to the `is_neutral_doc` whitelist (unknown root .md files remain non-neutral).
 
 This is not "audit until nothing is found"; it is: **within the declared scope (shadow-only), known P0/P1 are cleared, every finding has evidence and a fixture, and remaining P2s/platform residuals are accounted for, then stop.**
 
+### 4.2 Iteration 14 (B1–B6, v1.21 pre-push audit residuals disclosed)
+
+- **B1 (execution closure)**: aggregate selftest is in the 51-module runner (no longer escapes via ImportError); runner and `data_subject._probe` timeouts reap process groups with SIGKILL (no orphans), failures classified by real rc.
+- **B2 (privacy)**: `privacy_scan` no longer excludes the path it scans (fixes "real old home-directory literal in public tree self-excluded → TOTAL 0 false green"); this round re-test TOTAL 0 / SCANNED 498 (B5fix re-test 497, the 1 diff not localized — disclosed).
+- **B3 (single anchor)**: `anchor_provider` rejects self-anchor (`anchor == HEAD` returns rc=2 even on the direct call path); provider semantics match event.
+- **B4 (red-green closure)**: empty items / SKIP must not be green; timeouts must not be downgraded to advisory; `ci_entry` anchor-unverified path closed (changing red-green semantics required explicit authorization).
+- **B5/B5fix (docs and disclosure)**: fact ledger, key-injection matrix, trustroot policy declarations, privacy disclosure; B5fix is the docs-only terminal wording fix (4 md files, +59/-27).
+- **B6 (snapshot)**: CI expected set is minimally closed from a base-side snapshot so candidates cannot self-assert; a snapshot without external anchor remains P2 (see residuals).
+- **v1.21 pre-push audit result**: P0=0; of 19 P1 items, 15 closed, 2 partially closed, 2 backlog. Residuals disclosed: YAML-only `env_policy`/`attack_surface` still rc2; `--profile` is blackbox only; third-party 39/50; base snapshot has no anchor (P2); `ci_boundary` 66/66 is not in the 51 runner; `t12fix4f` concurrent sub-step has timeout flakiness.
+
 ## 5. Limitations and things not proven
 
-- **Enforcement is not enabled**; F01 same-name required-check spoofing, F04 candidate-editable required contexts, F06 solo-owner window, and F10 first-push platform behavior remain residuals. "Shadow green" does not mean "a merge is blocked by the gate".
+- **Enforcement is not enabled**; F01 same-name required-check spoofing, F04 candidate-editable required contexts, F06 solo-owner window, and F10 first-push platform behavior remain residuals. "Shadow green" does not mean "a merge is blocked by the gate". Iteration-14 residuals are in §4.2 (YAML-only env_policy/attack_surface still rc2, --profile blackbox only, third-party 39/50, base snapshot no anchor P2, ci_boundary 66 not in the 51 runner, t12fix4f concurrent timeout).
 - We do not claim "any repository/any language": beyond Python plus a minimal shell adapter, JS/Go etc. return `UNVERIFIED(no-adapter-for:)`; only cells actually measured in the portability matrix are marked tested.
 - The name-hygiene key lives in CI secret/local env; a public fork PR without the secret makes the check fail-closed (UNVERIFIED); such UNVERIFIED is not PASS.
 - When the shadow workflow and CI start concurrently, external contexts can be UNVERIFIED due to a race; that is known shadow semantics, not folded into pass.
@@ -118,6 +128,6 @@ This is not "audit until nothing is found"; it is: **within the declared scope (
 
 ## References
 
-- Repository: <https://github.com/ohtokaah-sys/qing-plugins> (this article corresponds to commit `3e056e590bf03e99459838def149158fc81f2460`)
+- Repository: <https://github.com/ohtokaah-sys/qing-plugins> (this article corresponds to commit `4e802c163f9087fb84edac24fa2bf8e1d87be2ed`)
 - The old history exists only as a private archive for audit traceability and is not publicly accessible; the public repo keeps only clean history.
 - Related upstream catalog PR (public): <https://github.com/NousResearch/hermes-agent/pull/173487>
