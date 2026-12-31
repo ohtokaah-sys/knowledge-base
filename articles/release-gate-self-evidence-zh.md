@@ -2,14 +2,14 @@
 
 > 中文为规范源，英文版见 [release-gate-self-evidence-en.md](release-gate-self-evidence-en.md)。本文只陈述在公开仓库与 CI 回读中能复跑的事实；未把模型意见、未启用的强制门禁或未经测量的泛化写成结论。
 >
-> **本文对应 qing-plugins 提交 `a05d86e90efd6150b3c4a8b5540c9f5fcf118544`**（短 `a05d86e`，已 push 到远端 main：`git ls-remote origin main` 2026-12-30 回读为该 SHA；相对 `6774267` 共 149 个提交，`git rev-list --count 6774267..HEAD` 现读）。迭代13 结构：代码 `deb357b`（B1–B6）+ B3fix `34392dd`/`deb357b` + 文档 `f0929a3` + B7fix `ff7e3f0`/`965b6a4` + 最终 docs 口径修正 `3e056e5`（docs-only）。**迭代14 结构（基线 `3e056e5` → 最终 `a05d86e`）**：B1 聚合 selftest 入 runner + 进程组/孤儿超时回收 + 真实 rc、B2 隐私扫描不再自排除（TOTAL 0 假绿修复）、B3 `anchor_provider` 单锚语义收敛、B4 执行闭合/红绿语义（空 items/SKIP 不得绿、超时不得降级 advisory、`ci_entry` anchor-unverified 闭合）、B5/B5fix 文档事实账本/密钥注入矩阵/trustroot 声明/隐私披露终态（4 个 md，+59/-27）、B6 CI 期望集合改为 base 侧快照最小闭合（候选不能自证）；最终 HEAD `a05d86e` 修 4e802c1 暴露的 push 自锚问题（`ci.yml` portable ci_checks 显式传事件 base anchor + lock）。
+> **本文对应 qing-plugins 提交 `233441e76ff81bec422f26c22198333fcf94ee0f`**（短 `233441e`，已 push 到远端 main：`gh api git/ref/heads/main` 回读；相对 `6774267` 共 184 个提交，compare `6774267...233441e` 回读 ahead_by=184）。迭代13 结构：代码 `deb357b`（B1–B6）+ B3fix `34392dd`/`deb357b` + 文档 `f0929a3` + B7fix `ff7e3f0`/`965b6a4` + `3e056e5`（docs-only）。迭代14：B1 聚合 selftest 入 runner + 进程组超时回收 + 真 rc、B2 隐私扫描不再自排除、B3 单锚 `anchor_provider`、B4 红绿语义闭合、B5/B5fix 文档披露、B6 CI 期望集合 base 侧快照闭包。**迭代15（v1.22 预审 P1-A/P1-B/P2 修复后终态）**：`t12fix6b` 部署字面改 policy 派生（portability 0 命中）、`t12_5` 单测清平台锚（CI 环境 82/82 而非 77/82）、snapshot/lock regen、docs 终态（代码/CI 基线 `ebbcfad`/180 commits；docs 写 180/505/497/82/t5c6 11/t12fix6b 37/t13b1 32/ci_checks 15/meta 64）；新增披露 P2-3（`tools/ci_contract.py` 本身是候选代码，判定器与被审对象同源不能自证；enforce 未启用 backlog）与 P2-new（runner `TMPDIR` 不得位于 git 工作树内；Hermes 默认 `~/.hermes/cache/scratch` 在 git 树内会导致 4 项假红；验收/CI 用 `TMPDIR=/tmp`）。
 >
 > 复跑时先 checkout 该提交（本地 clone 示例；已 push 后也可 `git fetch origin <sha>`）：
 >
 > ```bash
 > git clone https://github.com/ohtokaah-sys/qing-plugins.git
 > cd qing-plugins
-> git checkout a05d86e90efd6150b3c4a8b5540c9f5fcf118544
+> git checkout 233441e76ff81bec422f26c22198333fcf94ee0f
 > ```
 
 ## TL;DR
@@ -21,7 +21,7 @@
 3. **历史与隐私**：为“检测真实姓名”而把姓名/无盐摘要放进公开仓；修了 HEAD 却把旧值留在可达历史里。
 4. **审计停不下来**：单会话一次“0 P0/P1”被多模型红队推翻；随后每轮又找出新的 P1（直到把“无法分界”一律按 P1 才算收敛）。
 
-最终交付的边界是诚实的：**shadow-only 的代码/控制面 P0/P1 清零并全绿（最终基线 `a05d86e`；迭代13 关闭预审 v1.19 列出的 14 条 P1，迭代14 关闭 v1.21 预审 19 条 P1 中的 15 条（2 条部分关闭、2 条 backlog））；enforce 仍未启用**，同名 required check 伪造（F01）、候选可改 required contexts（F04）、solo-owner 临时窗口（F06）、首次 push 平台行为（F10）作为平台残余单列，不宣称门禁已强制。
+最终交付的边界是诚实的：**shadow-only 的代码/控制面 P0/P1 清零并全绿（最终基线 `233441e`；迭代13 关闭预审 v1.19 的 14 条 P1，迭代14 关闭 v1.21 预审 19 条 P1 中的 15 条（2 部分/2 backlog），迭代15 关闭 v1.22 预审的 P1-A/P1-B/P2（P2-3/P2-new 如实披露））；enforce 仍未启用**，同名 required check 伪造（F01）、候选可改 required contexts（F04）、solo-owner 临时窗口（F06）、首次 push 平台行为（F10）作为平台残余单列，不宣称门禁已强制。
 
 ## 1. 目标与硬边界
 
@@ -46,7 +46,7 @@
 | 探针扫错树 | name-hygiene probe 用 control 的 `ROOT` 扫 base，候选 head 未检查 | probe 显式传 judge root；base 代码、候选数据 |
 | required 缺关键 job | 名称卫生只在 full/evidence，但 required 只列 portable/secrets | 保护集合扩为 6 个 required contexts：portable 3.10/3.11/3.12、secrets、full、evidence（仍不是 gate 的 enforce） |
 | 密钥过宽 | CI secret 放 workflow/job 顶层，第三方 action 也可读 | 仅 `make ci` / `make evidence` 两个 step 注入；shadow 仅 gate.yml 自身需要时白名单该 key |
-| 公开仓真名 | 别名表/部署字面量以明文进 profile，旧历史已公开 | 明文别名与旧示例移除；仅 hash/HMAC 别名；**旧历史归档为 private archive，新仓重建干净历史** |
+| 公开仓真名 | 别名表/部署字面量以明文进 profile，旧历史已公开 | 明文别名与旧示例移除；仅 hash/HMAC 别名；工作树已清；历史提交曾含旧家目录字面，不 rewrite，已在 KNOWN_LIMITS 披露 |
 | 无盐摘要 | `sha256(name)` 对 2 字姓名可暴力还原 | 改为 keyed `hmac-sha256:<len>:<hex>`；key 只在 CI secret/本地 env；加 **canary**，无 key/错 key/轮换 key 都 rc=2，不静默 0 命中 |
 | 环境变量授信 | 伪造 `GITHUB_ACTIONS=true` 就能让门禁信 CI 上下文 | 只认显式 `--ci-trusted` / `GATE_CI_TRUSTED=1`；`GITHUB_ACTIONS` 只切 event provider，未授信 rc=2 |
 | kernel 整文件豁免过宽 | 三文件整文件排除会让同文件里其余 job 名/slug 逃检 | token 级 allowlist（豁免降为 token，docstring/dict key 全扫；N0–N7 夹具） |
@@ -57,11 +57,11 @@
 
 ## 3. 可复跑的契约与证据
 
-以下数字均在最终代码基线 `a05d86e`（迭代14 B1–B6 合并后）+ 其前结构 `deb357b`/`f0929a3`/`ff7e3f0`/`965b6a4`/`3e056e5`（历史基线）上实测/主控回显，2026-12-30：
+以下数字均在最终代码基线 `233441e`（迭代15 终态；docs 基线 `ebbcfad`/180 commits）+ 历史结构 `deb357b`/`f0929a3`/`ff7e3f0`/`965b6a4`/`3e056e5`/`a05d86e` 上实测/主控回显，2026-12-30：
 
-- **51 个门禁自测模块**（50 个 `tools/gate/*_selftest.py` + 1 个聚合 selftest；迭代14 B1 把聚合 selftest 纳入 runner）；全量 clean-env runner：`total=51 pass=46 fail=0 unverified=5 timeout=0`（5 个为无 key 预期的 `UNVERIFIED(name-key)`，不是失败）。耗时口径：verify13 392.8s @ `246a2e6`；B1 430.1s；并发 510.7s（区间 392.8–510.7s，取决于并发/机况，故写区间不写单值）；迭代13 历史：verify9 388.9s @ `deb357b`、B7fix 392.5s @ `965b6a4`。tracked 文件 505（`git ls-files | wc -l`）；manifest 33 items / 10 check 模块 rc0；`quality_checks --assert-debt` 205/0 rc0；`ci_checks` 15/15；`t12_5` 66/66；`t5c6` 7/7；`t12fix6b` 28/28；`t4dfix4c` 13/13；`t4b3e` 6/6；`t7c2` 15/15；privacy TOTAL 0 SCANNED 498（B5fix 复测 497，差 1 未定位，如实披露）。
+- **51 个门禁自测模块**（50 个 `tools/gate/*_selftest.py` + 1 个聚合 selftest `tools/gate/selftest.py`）；clean-env runner：`total=51 pass=46 fail=0 unverified=5 timeout=0`（5 个为无 key 预期的 `UNVERIFIED(name-key)`），**TMPDIR=/tmp**（P2-new：TMPDIR 不得位于 git 工作树内）；耗时以 SUMMARY 现读（不写单值）。tracked 505（`git ls-files | wc -l`）；manifest 33/10 rc0；`quality_checks --assert-debt` 205/0 rc0；`ci_checks` 15/15（fresh clone 需非自锚 base 锚，如 `--anchor-sha e9e93e5…`）；`t12_5` **82/82**（CI 环境 82/82 而非 77/82：清平台锚）；`t5c6` **11 例（8 pass/3 unverified/0 fail）**；`t12fix6b` **37/37**（部署字面改 policy 派生，portability 0 命中）；`t13b1` **32/32**；`t12fix4f` 16/16；`t4dfix4c` 13/13；`t4b3e` 6/6；`t7c2` 15/15；`meta` **64/64**；privacy `TOTAL 0 / SCANNED 497`（tracked 505）。
 - **GateManifest** 33 项、10 个 check 模块，`python3 -m tools.gate.manifest --check` → `MANIFEST-CHECK OK` rc0；声明集合 = 实际执行集合 = CI 集合；`lock` 与 `HEAD` 一致（曾在中间提交因只改 battery 未重生成 lock 而 HEAD 自身 `manifest --check` rc1，被审计抓到后修复）。
-- **CI**：最终 HEAD `a05d86e`（已 push 到远端 main，`gh api git/ref/heads/main` 回读确认；docs-only，代码/CI 基线为 `e9e93e5`）。ci run `52796985845`（headSha=`a05d86e`）：收口回读时 status=in_progress（`portable` 3.10/3.11/3.12 与 `secrets` success，`full`/`evidence` 进行中）——未写绿，以主控最终回读为准；gate-shadow run `52796985866` completed success（headSha=`a05d86e`）。代码/CI 基线 `e9e93e5` 的 ci run `52782097212` 6/6 completed success（shadow `52782097279`）。
+- **CI**：最终 HEAD `233441e`（已 push 到远端 main，`gh api git/ref/heads/main` 回读确认；代码/CI 基线 docs 写 `ebbcfad`（180 commits））。ci run `52903729445`（headSha=`233441e`）：收口回读时 status=in_progress（`portable` 3.10/3.11/3.12 与 `secrets` success，`full`/`evidence` 进行中）——未写绿，以主控最终回读为准。gate-shadow run `52903729541` completed success（headSha=`233441e`）。前序：`a05d86e` 的 run `52796985845`（docs-only 轮）；`e9e93e5` 的 ci `52782097212` 6/6 success（shadow `52782097279`）。
 - **质量**：`quality_checks.py --assert-debt` → `files=205 grandfathered=0 hard_fail=0`，`DEBT now=0 baseline=0` rc0；没有通过改阈值/加 `noqa` 凑绿。
 - **PR 契约自测**：`python3 tools/pr_gate_checks.py --selftest` → `ALL PASS` rc0；`ci_checks` 15/15 rc0。
 - **攻击面电池**：`python3 tests/generalization/attack_battery.py --tree . --gate` → `controls_ok=True reproduced=0 guarded=28 error=0` rc0。
@@ -74,7 +74,7 @@
 ```bash
 git clone https://github.com/ohtokaah-sys/qing-plugins.git
 cd qing-plugins
-git checkout a05d86e90efd6150b3c4a8b5540c9f5fcf118544
+git checkout 233441e76ff81bec422f26c22198333fcf94ee0f
 # 先在本地 shell 或 CI secret 中设置 GATE_NAME_ALIAS_KEY（不写入仓库）
 python3 -m tools.gate.manifest --check
 python3 tools/check_name_hygiene.py
@@ -101,7 +101,7 @@ python3 tests/generalization/attack_battery.py --tree . --gate
 - **五道关定级**：判据成立、证据等级够（P0 需 E1）、锚点可核、证据充分性、无红队异议（有异议的 P0 降“待核”）。本文不把未复跑项写成已验证。
 - **三门口令 + rc 语义**：文档门 `doc_gate` rc=71、`g4_check` rc=72、`consistency_check` rc=73（与复核 1–12 的 rc 不撞号）；本次 qing 的 md 的 doc_gate 已过。
 - **DQ-Gate G1–G6**：G1 元数据/版式、G2 术语、G3 引用、G4 投影对齐、G5 全格枚举（人工）、G6 并入裁决；G6 是“并入汇总”（DQ-Gate 章），不取代方法论第 3.3 / 3.4 / 12.2 / 12.3 节；门禁自证记录用“命令×配置×结果”留痕。
-- **代码模式与 STALE**：代码模式 `page=C` + `loc=path:line`、指纹=commit sha，commit 变即作废；因此本文钉死 commit `a05d86e` 作为数字锚。
+- **代码模式与 STALE**：代码模式 `page=C` + `loc=path:line`、指纹=commit sha，commit 变即作废；因此本文钉死 commit `233441e` 作为数字锚（docs 基线 `ebbcfad`/180）。
 - **迭代13 T/P/S/C 改动（预审 14 条 P1 全部关闭）**：T（信任/锚）显式 `--ci-trusted`/`GATE_CI_TRUSTED=1`、`GITHUB_ACTIONS` 不授信、VALIDSIG 完整指纹、`anchor_provider` 单锚；P（policy）YAML-only 回退单源 + `ci_entry --profile DIR` 不再误当 policy 名 + kernel `policy_shape` 同源编译；S（扫描面）`kernel_shape_neutral` 豁免降为 token 级 allowlist、docstring/dict key 全扫、test/selftest/fixture 豁免保留、N0–N7 夹具；C（契约闭合）`ci_contract` 期望集合单一推导 + 多重集闭合、runner FAIL/UNVERIFIED 分类、`ci.yml` full/evidence step `timeout-minutes: 35`；D（确定性）`tools/gate/timeouts.py` 单一常量表（`data_subject` 外层 1260s=7×120×1.5）、顶层 rc 契约 0/1/2、进程组 SIGKILL 回收；B3 夹具更名 `t13b3_yaml_only_selftest.py` 并纳入全量 runner；B4 keyed `control_diff` 增控制面 digest 探针（改 policy/overlay/控制面 → rc=2 `control-plane-change`）；B7fix 把 `KNOWN_LIMITS*.md` 纳入 `is_neutral_doc` 白名单（根目录未知 .md 仍 non-neutral）。
 
 这不是“审计到没有发现问题”，而是：**在明确范围（shadow-only）内，已知 P0/P1 清零、每条发现都有证据与夹具、剩余 P2 与平台残余有账，才允许停。**
@@ -116,6 +116,14 @@ python3 tests/generalization/attack_battery.py --tree . --gate
 - **B6（快照）**：CI 期望集合由 base 侧快照最小闭合，候选不能自证；快照无外部锚仍是 P2（见残余）。
 - **预审 v1.21 结果**：P0=0；19 条 P1 中 15 条关闭、2 条部分关闭、2 条 backlog。残余如实披露：YAML-only 的 `env_policy`/`attack_surface` 仍 rc2；`--profile` 仅 blackbox；第三方 39/50；base 快照无锚（P2）；`ci_boundary` 66/66 不在 51 runner 内；`t12fix4f` 并发子步存在超时波动。
 
+### 4.3 迭代15（v1.22 预审 P1-A/P1-B/P2 修复后终态）
+
+- **P1-A/P1-B 修复**：`t12fix6b` 部署字面改 policy 派生（portability 扫描 0 命中，37/37）；`t12_5` 单测清平台锚（CI 环境 82/82 而非 77/82，覆盖 `ci_boundary` 82 例）；snapshot/lock regen。
+- **docs 终态**（`迭代15_R15-docs_report.md`）：代码/CI 基线 `ebbcfad`（180 commits）；tracked 505；privacy `SCANNED 497`（`TOTAL 0`）；t12_5 82；t5c6 11；t12fix6b 37；t13b1 32；ci_checks 15；meta 64。
+- **P2-3 披露**：`tools/ci_contract.py` 本身是候选代码（eval8 F-03；判定器与被审对象同源不能自证；平台残余 F01/F04/F06/F10 不可消除；enforce 未启用，backlog）。
+- **P2-new 披露**：runner 的 `TMPDIR` 不得位于 git 工作树内（Hermes 默认 `~/.hermes/cache/scratch` 在 `~/.hermes` git 工作树内 → 4 项假红 `total=51 pass=42 fail=4 unverified=5`）；验收/CI 用 `TMPDIR=/tmp`；本轮只披露未改代码。
+- **预审 v1.22 结果**：P1-A/P1-B/P2 已修；残余同迭代14（YAML-only env_policy/attack_surface 直读 gate-policy.json→rc2；`--profile` 仅 blackbox；第三方 selftest 仅框架 40–51 口径；B6 base 快照无锚不强制 P2-1；runner 51 不含 `tests/ci/test_t12_5_ci_boundary.py` 82 例走 ci_entry）。
+
 ## 5. 限制与未证明的事
 
 - **enforce 仍未启用**；F01 同名 required check 伪造、F04 候选可改 required contexts、F06 solo-owner 窗口、F10 首次 push 平台行为仍是残余；“shadow 绿”不等于“合并被门禁阻断”。迭代14 残余见 §4.2（YAML-only env_policy/attack_surface 仍 rc2、--profile 仅 blackbox、第三方 39/50、base 快照无锚 P2、ci_boundary 66 不在 51 runner、t12fix4f 并发子步超时）。
@@ -128,6 +136,6 @@ python3 tests/generalization/attack_battery.py --tree . --gate
 
 ## 参考
 
-- 仓库：<https://github.com/ohtokaah-sys/qing-plugins>（本文对应 commit `a05d86e90efd6150b3c4a8b5540c9f5fcf118544`）
-- 旧历史私有归档仅用于审计追溯，不提供公开访问；公开仓只保留干净历史。
+- 仓库：<https://github.com/ohtokaah-sys/qing-plugins>（本文对应 commit `233441e76ff81bec422f26c22198333fcf94ee0f`）
+- 工作树已清；历史提交曾含旧家目录字面，不 rewrite，已在 KNOWN_LIMITS 披露。
 - 相关上游条目 PR（Hermes 插件目录，公开）：<https://github.com/NousResearch/hermes-agent/pull/173487>
