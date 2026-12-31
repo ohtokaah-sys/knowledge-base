@@ -2,14 +2,14 @@
 
 > 中文为规范源，英文版见 [release-gate-self-evidence-en.md](release-gate-self-evidence-en.md)。本文只陈述在公开仓库与 CI 回读中能复跑的事实；未把模型意见、未启用的强制门禁或未经测量的泛化写成结论。
 >
-> **本文对应 qing-plugins 提交 `2952e19874952fb1558dff679fe0062d4b6f9752`**（短 `2952e19`，已 push 到远端 main：`gh api git/ref/heads/main` 回读；相对 `6774267` 共 239 个提交，compare `6774267...2952e19` ahead_by=239）。迭代13 结构：代码 `deb357b`（B1–B6）+ B3fix `34392dd`/`deb357b` + 文档 `f0929a3` + B7fix `ff7e3f0`/`965b6a4` + `3e056e5`（docs-only）。迭代14：B1 聚合 selftest 入 runner + 进程组超时回收、B2 隐私扫描不再自排除、B3 单锚 `anchor_provider`、B4 红绿语义闭合、B5/B5fix 文档披露、B6 CI 期望集合 base 侧快照闭包。迭代15 终态（残余清零）：**B7 TMPDIR 已修**（默认 TMPDIR 全量 51/46/0/5；P2-new 关闭）、**B9 YAML-only 已修**、**B10 `--profile` 主链 10 步消费**（ci_checks/name_hygiene/manifest_check/privacy_scan/declarations/attack_surface/trustroot_gate/gate_selftests/portability_literals/meta_r3；无 profile-unconsumed；generalization/attack_battery 不是 policy 消费者）、**B14/B8 已关闭**（base 快照权威 + base ledger `snapshot-change` 批准 + push before 锚；无锚仅显式 local-dev；W `fd7a1ed`/F `34509ca`）、**B11/B13 第三方矩阵**（51 selftests：pass=15 fail=0 unverified=36，其中 5 name-key + 31 fixture-missing）；`trustroot_env_policy` 登记 `policy_override.py`/`ci_contract.py`；`qing@local` 已加入 policy allowed_emails（B11 两 commit 身份；evidence identity 修复）。docs 口径：代码基线 `2952e19`，最终 HEAD 可能为 docs-only `D`（正常 double-anchor）。
+> **本文对应 qing-plugins 提交 `4be15e786c2f75e7cb2d41438663afe9ab6e6231`**（短 `4be15e7`，已 push 到远端 main：`gh api git/ref/heads/main` 回读；相对 `6774267` 共 243 个提交，compare `6774267...4be15e7` ahead_by=243）。迭代13 结构：代码 `deb357b`（B1–B6）+ B3fix `34392dd`/`deb357b` + 文档 `f0929a3` + B7fix `ff7e3f0`/`965b6a4` + `3e056e5`（docs-only）。迭代14：B1 聚合 selftest 入 runner + 进程组超时回收、B2 隐私扫描不再自排除、B3 单锚 `anchor_provider`、B4 红绿语义闭合、B5/B5fix 文档披露、B6 CI 期望集合 base 侧快照闭包。迭代15 终态（残余清零）：**B7 TMPDIR 已修**（默认 TMPDIR 全量 51/46/0/5；P2-new 关闭）、**B9 YAML-only 已修**、**B10 `--profile` 主链 10 步消费**（ci_checks/name_hygiene/manifest_check/privacy_scan/declarations/attack_surface/trustroot_gate/gate_selftests/portability_literals/meta_r3；无 profile-unconsumed；generalization/attack_battery 不是 policy 消费者）、**B14/B8 已关闭**（base 快照权威 + base ledger `snapshot-change` 批准 + push before 锚；无锚仅显式 local-dev；W `fd7a1ed`/F `34509ca`）、**B11/B13 第三方矩阵**（51 selftests：pass=15 fail=0 unverified=36，其中 5 name-key + 31 fixture-missing）；`trustroot_env_policy` 登记 `policy_override.py`/`ci_contract.py`；`qing@local` 已加入 policy allowed_emails（B11 两 commit 身份；evidence identity 修复）。**再前进 `4be15e7`（243 commits）**：修 portability 从 allowed_emails 派生 `qing` 造成 61 命中——`check_portability_literals` 跳过 `@local` 身份；重生成 snapshot/lock；t12_5 82/82、t12fix8 15/15。docs 口径：代码基线 `4be15e7`，最终 HEAD 可能为 docs-only `D`（正常 double-anchor）。
 >
 > 复跑时先 checkout 该提交（本地 clone 示例；已 push 后也可 `git fetch origin <sha>`）：
 >
 > ```bash
 > git clone https://github.com/ohtokaah-sys/qing-plugins.git
 > cd qing-plugins
-> git checkout 2952e19874952fb1558dff679fe0062d4b6f9752
+> git checkout 4be15e786c2f75e7cb2d41438663afe9ab6e6231
 > ```
 
 ## TL;DR
@@ -21,7 +21,7 @@
 3. **历史与隐私**：为“检测真实姓名”而把姓名/无盐摘要放进公开仓；修了 HEAD 却把旧值留在可达历史里。
 4. **审计停不下来**：单会话一次“0 P0/P1”被多模型红队推翻；随后每轮又找出新的 P1（直到把“无法分界”一律按 P1 才算收敛）。
 
-最终交付的边界是诚实的：**shadow-only 的代码/控制面 P0/P1 清零并全绿（最终基线 `2952e19`；迭代13 关闭预审 v1.19 的 14 条 P1，迭代14 关闭 v1.21 的 15/19（2 部分/2 backlog），迭代15 修复 v1.22 的 P1-A/P1-B/P2 及残余清零（B7/B9/B10/B11/B13/B14/B8 已修/关闭）；平台残余（required `ci_contract` 候选代码/F01/F04/F06/F10、31 fixture-missing）如实披露；enforce 未启用
+最终交付的边界是诚实的：**shadow-only 的代码/控制面 P0/P1 清零并全绿（最终基线 `4be15e7`；迭代13 关闭预审 v1.19 的 14 条 P1，迭代14 关闭 v1.21 的 15/19（2 部分/2 backlog），迭代15 修复 v1.22 的 P1-A/P1-B/P2 及残余清零（B7/B9/B10/B11/B13/B14/B8 已修/关闭）；平台残余（required `ci_contract` 候选代码/F01/F04/F06/F10、31 fixture-missing）如实披露；enforce 未启用
 
 ## 1. 目标与硬边界
 
@@ -57,11 +57,11 @@
 
 ## 3. 可复跑的契约与证据
 
-以下数字均在最终代码基线 `2952e19`（239 commits；docs 随后更新为 `2952e19`）+ 历史结构 `deb357b`/`f0929a3`/`ff7e3f0`/`965b6a4`/`3e056e5`/`a05d86e`/`233441e` 上实测/主控回显，2026-12-30：
+以下数字均在最终代码基线 `4be15e7`（243 commits；docs 随后更新为 `4be15e7`）+ 历史结构 `deb357b`/`f0929a3`/`ff7e3f0`/`965b6a4`/`3e056e5`/`a05d86e`/`233441e` 上实测/主控回显，2026-12-30：
 
 - **51 个门禁自测模块**（50 `tools/gate/*_selftest.py` + 聚合 selftest `tools/gate/selftest.py`）；clean-env runner（默认 TMPDIR，B7 已修）：`total=51 pass=46 fail=0 unverified=5 timeout=0`（5 为无 key 预期 `UNVERIFIED(name-key)`）。tracked 508；manifest 33/10 rc0；`quality_checks --assert-debt` **207/0** rc0；`ci_checks` **15/15**；`t12_5` **82/82**；`t5c6` **11（8 pass/3 unverified/0 fail）**；`t12fix6b` **37/37**；`t12fix9` **12/12**；`t13b1` **32/32**；`t12fix8` **15/15**；`t4b4a` **22/22**；`t4b2` **16/16**；`t4c2` **22/22**；`t7c2` **15/15**；`t12fix4f` **16/16**；**第三方矩阵 51 selftests：pass=15 fail=0 unverified=36（5 name-key + 31 fixture-missing）**；privacy 扫描按现口径（旧 497 已不适用；本轮未复测）。
 - **GateManifest** 33 项、10 个 check 模块，`python3 -m tools.gate.manifest --check` → `MANIFEST-CHECK OK` rc0；声明集合 = 实际执行集合 = CI 集合；`lock` 与 `HEAD` 一致（曾在中间提交因只改 battery 未重生成 lock 而 HEAD 自身 `manifest --check` rc1，被审计抓到后修复）。
-- **CI**：最终代码/CI 基线 `2952e19`（已 push 到远端 main，`gh api git/ref/heads/main` 回读确认；239 commits；docs 将在随后文档轮更新为 `2952e19`，最终 HEAD 可能为 docs-only `D`，double-anchor）。ci run `52948356750`（headSha=`2952e19`）：收口回读：`secrets` 与 `portable` 3.10/3.11/3.12 success，但 `evidence` **completed failure**（`CI-CONTRACT FAIL evidence: 存在真实 FAIL：['make-ci'] (proc_rc=1)`），`full` 仍在跑——**未通过，已报主控待修/复跑，不写成绿**。gate-shadow run `52948356721` completed success（headSha=`2952e19`）。前序：`233441e` 的 run `52903729445`；`e9e93e5` 的 `52782097212` 6/6。
+- **CI**：最终代码/CI 基线 `4be15e7`（已 push 到远端 main，`gh api git/ref/heads/main` 回读确认；243 commits；docs 将在随后文档轮更新为 `4be15e7`，最终 HEAD 可能为 docs-only `D`，double-anchor）。ci run `52951325187`（headSha=`4be15e7`）：**completed success，6/6 jobs**（`portable` 3.10/3.11/3.12、`secrets`、`full`、`evidence`）。gate-shadow run `52951325214` completed success（headSha=`4be15e7`）。前序：`2952e19` 的 run `52948356750` failed（portability_literals；由 `4be15e7` 修：跳过 `@local` 身份）、`233441e` 的 `52903729445`、`e9e93e5` 的 `52782097212` 6/6。
 - **质量**：`quality_checks.py --assert-debt` → `files=205 grandfathered=0 hard_fail=0`，`DEBT now=0 baseline=0` rc0；没有通过改阈值/加 `noqa` 凑绿。
 - **PR 契约自测**：`python3 tools/pr_gate_checks.py --selftest` → `ALL PASS` rc0；`ci_checks` 15/15 rc0。
 - **攻击面电池**：`python3 tests/generalization/attack_battery.py --tree . --gate` → `controls_ok=True reproduced=0 guarded=28 error=0` rc0。
@@ -74,7 +74,7 @@
 ```bash
 git clone https://github.com/ohtokaah-sys/qing-plugins.git
 cd qing-plugins
-git checkout 2952e19874952fb1558dff679fe0062d4b6f9752
+git checkout 4be15e786c2f75e7cb2d41438663afe9ab6e6231
 # 先在本地 shell 或 CI secret 中设置 GATE_NAME_ALIAS_KEY（不写入仓库）
 python3 -m tools.gate.manifest --check
 python3 tools/check_name_hygiene.py
@@ -101,7 +101,7 @@ python3 tests/generalization/attack_battery.py --tree . --gate
 - **五道关定级**：判据成立、证据等级够（P0 需 E1）、锚点可核、证据充分性、无红队异议（有异议的 P0 降“待核”）。本文不把未复跑项写成已验证。
 - **三门口令 + rc 语义**：文档门 `doc_gate` rc=71、`g4_check` rc=72、`consistency_check` rc=73（与复核 1–12 的 rc 不撞号）；本次 qing 的 md 的 doc_gate 已过。
 - **DQ-Gate G1–G6**：G1 元数据/版式、G2 术语、G3 引用、G4 投影对齐、G5 全格枚举（人工）、G6 并入裁决；G6 是“并入汇总”（DQ-Gate 章），不取代方法论第 3.3 / 3.4 / 12.2 / 12.3 节；门禁自证记录用“命令×配置×结果”留痕。
-- **代码模式与 STALE**：代码模式 `page=C` + `loc=path:line`、指纹=commit sha，commit 变即作废；因此本文钉死 commit `2952e19` 作为数字锚（docs 随后更新为 `2952e19`；最终 HEAD 可能为 docs-only `D`）。
+- **代码模式与 STALE**：代码模式 `page=C` + `loc=path:line`、指纹=commit sha，commit 变即作废；因此本文钉死 commit `4be15e7` 作为数字锚（docs 随后更新为 `4be15e7`；最终 HEAD 可能为 docs-only `D`）。
 - **迭代13 T/P/S/C 改动（预审 14 条 P1 全部关闭）**：T（信任/锚）显式 `--ci-trusted`/`GATE_CI_TRUSTED=1`、`GITHUB_ACTIONS` 不授信、VALIDSIG 完整指纹、`anchor_provider` 单锚；P（policy）YAML-only 回退单源 + `ci_entry --profile DIR` 不再误当 policy 名 + kernel `policy_shape` 同源编译；S（扫描面）`kernel_shape_neutral` 豁免降为 token 级 allowlist、docstring/dict key 全扫、test/selftest/fixture 豁免保留、N0–N7 夹具；C（契约闭合）`ci_contract` 期望集合单一推导 + 多重集闭合、runner FAIL/UNVERIFIED 分类、`ci.yml` full/evidence step `timeout-minutes: 35`；D（确定性）`tools/gate/timeouts.py` 单一常量表（`data_subject` 外层 1260s=7×120×1.5）、顶层 rc 契约 0/1/2、进程组 SIGKILL 回收；B3 夹具更名 `t13b3_yaml_only_selftest.py` 并纳入全量 runner；B4 keyed `control_diff` 增控制面 digest 探针（改 policy/overlay/控制面 → rc=2 `control-plane-change`）；B7fix 把 `KNOWN_LIMITS*.md` 纳入 `is_neutral_doc` 白名单（根目录未知 .md 仍 non-neutral）。
 
 这不是“审计到没有发现问题”，而是：**在明确范围（shadow-only）内，已知 P0/P1 清零、每条发现都有证据与夹具、剩余 P2 与平台残余有账，才允许停。**
@@ -116,13 +116,13 @@ python3 tests/generalization/attack_battery.py --tree . --gate
 - **B6（快照）**：CI 期望集合由 base 侧快照最小闭合，候选不能自证；快照无外部锚仍是 P2（见残余）。
 - **预审 v1.21 结果**：P0=0；19 条 P1 中 15 条关闭、2 条部分关闭、2 条 backlog。残余如实披露：YAML-only 的 `env_policy`/`attack_surface` 仍 rc2；`--profile` 仅 blackbox；第三方 39/50；base 快照无锚（P2）；`ci_boundary` 66/66 不在 51 runner 内；`t12fix4f` 并发子步存在超时波动。
 
-### 4.3 迭代15/残余清零（2952e19，239 commits）
+### 4.3 迭代15/残余清零（4be15e7，243 commits）
 
 - **B7 TMPDIR 已修**：默认 `TMPDIR` 即全量 `51/46/0/5`（P2-new 关闭；不再要求 TMPDIR=/tmp）。
 - **B9 YAML-only 已修**：`env_policy`/`attack_surface` 不再直读 `gate-policy.json` → rc2。
 - **B10 `--profile` 已修**：主链 10 步消费（`ci_checks`/`name_hygiene`/`manifest_check`/`privacy_scan`/`declarations`/`attack_surface`/`trustroot_gate`/`gate_selftests`/`portability_literals`/`meta_r3`）；无 `profile-unconsumed`；`generalization/attack_battery` 不是 policy 消费者。
 - **B14/B8 已关闭**：base 快照权威 + base ledger `snapshot-change` 批准 + push `before` 锚；无锚仅显式 `--local-dev`；记录 W `fd7a1ed` / F `34509ca`。
-- **B11/B13 第三方矩阵**：51 selftests：**pass=15 fail=0 unverified=36**（5 name-key + 31 fixture-missing，已披露）；`qing@local` 已加入 policy `allowed_emails`（B11 两 commit 身份；evidence identity 修复）。
+- **B11/B13 第三方矩阵**：51 selftests：**pass=15 fail=0 unverified=36**（5 name-key + 31 fixture-missing，已披露）；`qing@local` 已加入 policy `allowed_emails`（B11 两 commit 身份；evidence identity 修复）。**再前进 `4be15e7`（243 commits）**：修 portability 从 allowed_emails 派生 `qing` 造成 61 命中——`check_portability_literals` 跳过 `@local` 身份；重生成 snapshot/lock；t12_5 82/82、t12fix8 15/15。
 - **计数**：tracked 508；quality 207/0；t12_5 82/82；t4b2 16/16；t4c2 22/22；t7c2 15/15；t12fix4f 16/16；t12fix6b 37/37；t12fix9 12/12；t13b1 32/32；t12fix8 15/15；t4b4a 22/22；ci_checks 15/15。
 - **仍为残余/未启用**：enforce 未启用；平台 required `ci_contract` 本身是候选代码（不能自证）、F01/F04/F06/F10 平台残余；第三方 31 fixture-missing（unverified，已披露）。
 - **预审 v1.22**：P1-A/P1-B/P2 及本轮残余（B7/B9/B10/B11/B13/B14/B8）已修/关闭。
@@ -139,6 +139,6 @@ python3 tests/generalization/attack_battery.py --tree . --gate
 
 ## 参考
 
-- 仓库：<https://github.com/ohtokaah-sys/qing-plugins>（本文对应 commit `2952e19874952fb1558dff679fe0062d4b6f9752`）
+- 仓库：<https://github.com/ohtokaah-sys/qing-plugins>（本文对应 commit `4be15e786c2f75e7cb2d41438663afe9ab6e6231`）
 - 工作树已清；历史提交曾含旧家目录字面，不 rewrite，已在 KNOWN_LIMITS 披露。
 - 相关上游条目 PR（Hermes 插件目录，公开）：<https://github.com/NousResearch/hermes-agent/pull/173487>
