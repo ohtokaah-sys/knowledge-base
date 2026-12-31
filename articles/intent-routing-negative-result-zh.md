@@ -3,6 +3,7 @@
 > English version: [intent-routing-negative-result-en.md](intent-routing-negative-result-en.md)
 > 对象：一个单机常驻的个人 LLM Agent（Hermes Agent），294 个活跃 skill。
 > 结论：**不做意图路由**。保留评测资产（golden 集、评测脚本、一处生成器修复）；重启条件是「双人独立标注一致率 ≥85% 的考题集」。
+> 数字版本锚：本文数字对应 knowledge-base 提交 `725cb7c`（首次入库版本；本机评测资产不可公开，口径见正文）。
 
 ## TL;DR
 
@@ -118,3 +119,12 @@
 - v2 是「能判清优先」的人工抽题，不是流量加权随机；recall 不代表线上。
 - 主模型基线重放未实跑（成本为按价目表估算）；耗时未实测。
 - 「118/294 描述 >60 字」为修复前统计；修复只改 6 个 `>-`，未重测该数字。
+
+## 8. 来源链接
+
+- ToolLLM https://arxiv.org/abs/2307.16789 ｜ Gorilla https://arxiv.org/abs/2305.15334 ｜ ToolkenGPT https://arxiv.org/abs/2305.11554 ｜ Voyager https://arxiv.org/abs/2305.16291
+- RouteLLM https://arxiv.org/abs/2406.18665 ｜ LMSYS 博客 https://www.lmsys.org/blog/2024-07-01-routellm/
+- RouterBench https://arxiv.org/abs/2403.12031 ｜ Small LLMs Are Weak Tool Learners https://arxiv.org/abs/2401.07324
+- How Many Tools Should an LLM Agent See? https://arxiv.org/abs/2605.24660 ｜ Training Small LMs for Transferable Tool Selection https://arxiv.org/abs/2610.31483 ｜ ToolRet https://arxiv.org/abs/2503.01763
+- MDPI Algorithms 19(6), 447 https://www.mdpi.com/1999-4893/19/6/447 ｜ Anthropic Code execution with MCP https://www.anthropic.com/research/code-execution-with-mcp
+- Jev：LangChain https://www.langchain.com/blog/building-a-harness-with-jev ｜ OpenRouter https://openrouter.ai/blog/tutorials/jev-vs-llm-when-to-use-each/

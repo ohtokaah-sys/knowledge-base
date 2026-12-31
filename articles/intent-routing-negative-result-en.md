@@ -3,6 +3,7 @@
 > Chinese source: [intent-routing-negative-result-zh.md](intent-routing-negative-result-zh.md)
 > Subject: a single-machine, always-on personal LLM agent (Hermes Agent) with 294 active skills.
 > Outcome: **no intent router**. We keep the evaluation assets (golden sets, eval script, one generator fix); the restart condition is a question set with **≥85% agreement between two independent annotators**.
+> Number anchor: the figures correspond to knowledge-base commit `725cb7c` (first commit adding this article; local evaluation assets are not publishable, definitions are in the text).
 
 ## TL;DR
 
@@ -118,3 +119,12 @@ Three reasons:
 - v2 was curated for judgeability, not traffic-weighted random; recall does not represent production traffic.
 - The main-model baseline replay was never run (cost is a price-list estimate); latency unmeasured.
 - "118/294 descriptions >60 chars" predates the fix; the fix touched only the 6 `>-` cases and the number was not re-measured.
+
+## 8. Source links
+
+- ToolLLM https://arxiv.org/abs/2307.16789 | Gorilla https://arxiv.org/abs/2305.15334 | ToolkenGPT https://arxiv.org/abs/2305.11554 | Voyager https://arxiv.org/abs/2305.16291
+- RouteLLM https://arxiv.org/abs/2406.18665 | LMSYS blog https://www.lmsys.org/blog/2024-07-01-routellm/
+- RouterBench https://arxiv.org/abs/2403.12031 | Small LLMs Are Weak Tool Learners https://arxiv.org/abs/2401.07324
+- How Many Tools Should an LLM Agent See? https://arxiv.org/abs/2605.24660 | Training Small LMs for Transferable Tool Selection https://arxiv.org/abs/2610.31483 | ToolRet https://arxiv.org/abs/2503.01763
+- MDPI Algorithms 19(6), 447 https://www.mdpi.com/1999-4893/19/6/447 | Anthropic Code execution with MCP https://www.anthropic.com/research/code-execution-with-mcp
+- Jev: LangChain https://www.langchain.com/blog/building-a-harness-with-jev | OpenRouter https://openrouter.ai/blog/tutorials/jev-vs-llm-when-to-use-each/
