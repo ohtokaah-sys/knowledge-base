@@ -2,14 +2,14 @@
 
 > The Chinese version is the normative source: [release-gate-self-evidence-zh.md](release-gate-self-evidence-zh.md). This article states only what can be re-run from the public repository and CI readbacks; model opinions, disabled enforcement, and unmeasured generalization are not presented as conclusions.
 >
-> **This article corresponds to qing-plugins code baseline `e368b9c18024713bb18936a36cb7857a4eabdce2`** (short `e368b9c`; 281 commits over `6774267`; `git rev-list --count e368b9c` = 288 commits). The final main `HEAD` pushed by the maintainer is `3b96ff5b3b7a3dda506ebeb62f81ee88c11b6fb4` (docs-only, 282 commits: double-anchor — numbers and CI anchor at code baseline `e368b9c`, docs/final HEAD is `3b96ff5`). Iteration 16 (C1–C6 + P2 + CI fixes): C1 `snapshot-change` must bind `target_digest` exactly (iteration-16 snapshot digest `ca2dc789…`, W `4e3b6fd`; the iteration-15 digest-less snapshot record is invalid; base anchor must be 40-hex, not HEAD, strict ancestor); C2 manifest discovery catches `BaseException`/`SystemExit` empty shells fail-closed, runner emits structured unverified (`fixture-missing` must not be swallowed by `name-key`), `ci_entry` outer step-level timeout + process group; C3 privacy scans all tracked files (no extension whitelist; `setup.cfg` etc. included; undecodable/binary explicitly SKIPPED; dimension unverified enters top-level verdict), portability exact `@local` token; C4 `data_subject`/`attack_surface` anchor context uses the audited root; C5 `--profile` end to end (t13b3 27/27); C6 third-party matrix scripted (`make third-party-matrix` / `tools/gen_third_party_matrix.py`). P2: `CONTROL_EXTRA` adds `KNOWN_LIMITS.en.md`; blackbox no-key→unverified; `--local-dev` CLI; `GATE_ALLOW` ledger trail; evidence budget derivation; `--only` empty set rc2; regenerate wording. CI fixes: `.gitleaks.toml` path-allowlists only the t16s3 synthetic fixture (assembled at runtime) + `t12fix4_anchor` commit-tree fixes fixture identity + evidence `_ci_unverified_marker` parses per-step sections and accepts only structured reasons. History: iteration 13/14/15 B-series fixes are in §4.1–§4.3.
+> **This article corresponds to qing-plugins code baseline `85322a57e7afbc921277a5e8df047dcbbeb63eb1`** (short `85322a5`, A7; 314 commits over `6774267`; `git rev-list --count A7` = 321 commits; tracked 514). Final main is whatever `git ls-remote` prints now: on 2027-01-01, `HEAD` = `refs/heads/main` = `85322a5` (321 commits; if a docs-only D2 commit based on A7 lands afterwards, HEAD with docs-only = 322 commits / 315 over `6774267` — normal double-anchor: numbers and CI anchor at code baseline A7, docs HEAD recorded separately). Commit identity is no longer called "all noreply": 321 commits = 236 `ohtokaah-sys` + 83 `ohtok` (both with GitHub noreply commit email) + 2 `qing@local` (local evidence identity, declared in policy `allowed_emails`). Iteration 17 (R17-01…R17-09 + Fix3 + Fix4): (1) v1→v2 compatibility also requires an exact base-ledger `target_digest` (W `4a1cece` R17-snapshot digest `d13a454e…`; W2 `ca46ce3` R17-snapshot-fix3 digest `1e1fef01…`; anchor A6 `0a9346d` / A7 `85322a5`); (2) `os._exit(0)`/zero-output fail-closed: registry discovery in an isolated subprocess + completion markers on all 19 plain authoritative steps (rc=0 without marker → unverified); (3) trusted CI path disables `GATE_ALLOW_NO_BASE_SNAPSHOT` / `--local-dev` (`ci_contract` inner layer + `ci_entry` filters `GATE_ALLOW`); (4) `attack_surface --root` fully uses the audited root (policy/HEAD/table/`git show` + two-root regression); (5) privacy binary/`skipped>0` must not be accepted by human-only UNVERIFIED; (6) matrix default budget single source 300s + SUMMARY/rc/count consistency; (7) profile guards derived from consumer declarations (`gate_selftests` moved out); (8) docs facts (CI green / `--assert-debt` with baseline RC0, without RC1 / `GITHUB_ACTIONS` wording / fresh-clone prerequisite / counts); (9) trustroot `scan_roots` parameterized; Fix3: `t12_5` test entry isolates ambient `GATE_CI_TRUSTED`; Fix4: completion markers on all plain authoritative steps. `.gitleaks.toml` remains a single-file path allowlist (P2 disclosed, not narrowed). History (iterations 13–16) is in §4.1–§4.4.
 >
 > To re-run, check out that commit first (local clone example; after it is pushed you can also `git fetch origin <sha>`):
 >
 > ```bash
 > git clone https://github.com/ohtokaah-sys/qing-plugins.git
 > cd qing-plugins
-> git checkout e368b9c18024713bb18936a36cb7857a4eabdce2  # code baseline; final main HEAD 3b96ff5 is docs-only
+> git checkout 85322a57e7afbc921277a5e8df047dcbbeb63eb1  # code baseline A7; final main HEAD is whatever git ls-remote prints (currently the same 85322a5)
 > ```
 
 ## TL;DR
@@ -21,7 +21,7 @@ In December 2026 we rebuilt the release gate of a long-lived agent repository as
 3. **History and privacy**: names and unsalted digests were committed to a public repository to "detect real names"; HEAD was fixed while old values remained reachable in history.
 4. **Audit without stopping**: a single-session "0 P0/P1" was overturned by multi-model red-teaming; later rounds kept finding new P1s — until "cannot distinguish P1/P2" was treated as P1.
 
-The final boundary is honest: **shadow-only code/control-plane P0/P1 are cleared and green (final code baseline `e368b9c`; iteration 13 closed all 14 P1 of v1.19, iteration 14 closed 15/19 of v1.21 (2 partial/2 backlog), iteration 15 fixed v1.22 P1-A/P1-B/P2 and closed residual items (B7/B9/B10/B11/B13/B14/B8), iteration 16 fixed C1–C6/P2/CI fixes; clean-env runner two rounds 53/48/0/5; platform residuals disclosed (required `ci_contract` candidate code/F01/F04/F06/F10, 32 fixture-missing, `ci_boundary` 107 not in the 53 runner, `TEST_BASELINE` not re-run, CI artifact bytes not read back); enforcement not enabled**
+The final boundary is honest: **shadow-only code/control-plane P0/P1 are cleared and green (final code baseline `85322a5`; iteration 13 closed all 14 P1 of v1.19, iteration 14 closed 15/19 of v1.21 (2 partial/2 backlog), iteration 15 fixed v1.22 P1-A/P1-B/P2 and closed residual items (B7/B9/B10/B11/B13/B14/B8), iteration 16 fixed C1–C6/P2/CI fixes, iteration 17 fixed R17-01…R17-09 + Fix3 + Fix4; clean-env runner two rounds 54/49/0/5; platform residuals disclosed (required `ci_contract` candidate code/F01/F04/F06/F10, 33 fixture-missing, `ci_boundary` 124 not in the 54 runner, `TEST_BASELINE` not re-run, CI artifact bytes not read back); enforcement not enabled**
 
 ## 1. Goal and hard boundaries
 
@@ -57,28 +57,29 @@ Four platform issues **cannot be fixed by code**: a same-name required check can
 
 ## 3. Reproducible contract and evidence
 
-All numbers below were measured (or read back from the maintainer's run) on the final code baseline `e368b9c18024713bb18936a36cb7857a4eabdce2` (short `e368b9c`; 281 commits over `6774267`; final main HEAD `3b96ff5` docs-only, 282 commits), 2026-12-31/2027-01-01:
+All numbers below were measured (or read back from the maintainer's run) on code baseline A7 `85322a57e7afbc921277a5e8df047dcbbeb63eb1` (short `85322a5`; 314 commits over `6774267`; 321 commits; tracked 514), 2027-01-01; `git ls-remote`, CI and branch-protection read-back were re-verified by the author (2027-01-01):
 
-- **52 gate self-test modules + aggregate = runner total=53**; clean-env runner two rounds (scratch 468.4s / `TMPDIR=/tmp` 455.4s): `total=53 pass=48 fail=0 unverified=5` (`unverified_name_key=5`, `fixture_missing=0`). Tracked files **512**; manifest **33/10 OK** rc0; `quality_checks --assert-debt` **209/0** rc0; `ci_checks` **15/15** (requires a full 40-hex anchor such as `4e3b6fd058eedee1cfa1f49c973f0f3a0af5a28a` or `e368b9c18024713bb18936a36cb7857a4eabdce2`; short SHA rejected); `t12_5` **107/107**; `t4b2` **16/16**; `t4c2` **22/22**; `t7c2` **15/15**; `t12fix8` **15/15**; `t4b4a` **22/22**; `t12fix6b` **37/37**; `t12fix9` **12/12**; `t13b1` **34/34**; `t12fix4f` **16/16**; `t5c6` **11 (8 pass/3 unverified/0 fail)**; `t16b1` **18/18**; `t16s3` PASS; `t4b4b` **30/30**; `t13b3` **27/27**.
-- **Third-party matrix (C6 scripted)**: `make third-party-matrix` / `tools/gen_third_party_matrix.py` reproducible rc0: total=53 pass=16 fail=0 unverified=37 (5 name-key + 32 fixture-missing).
-- **Privacy (C3 all tracked)**: TOTAL 0 / SCANNED 512 / tracked=512 / skipped=0; verdict **unverified** (`human_names=off`, rc2) — no extension whitelist any more, `setup.cfg` etc. included; undecodable/binary explicitly SKIPPED; dimension unverified enters top-level verdict.
-- **Portability literals**: scanned=378 literals=12 hits=0; exact `@local` token.
-- **Attack surface**: rows=25 tested=25 envs=44 rc0; trustroot rc0.
+- **53 gate self-test modules + aggregate = runner total=54**; clean-env runner two rounds (on A5: 563.2s / 563.1s): `total=54 pass=49 fail=0 unverified=5` (`name_key=5`, `fixture_missing=0`); A6/A7 CI full is also `54/49/0/5`. Tracked files **514**; manifest **33/10 OK** rc0; `quality_checks --assert-debt` **210/0** rc0 (with baseline RC0, without RC1); `ci_checks` **15/15** (requires a full 40-hex anchor such as `85322a57e7afbc921277a5e8df047dcbbeb63eb1` or `ca46ce363a1cc27263f84cc4a8daed35880e8e26`; short SHA rejected); `t12_5` **124/124** (clean/trusted env); `t16b1` **35/35**; `t12fix4_anchor` **34/34**; `r17b3` **16/16**; `t7c2` **15/15**; `t13b1` **46/46**; `t13b3` **27/27**.
+- **Third-party matrix (R17-06 single-source budget)**: default budget single source `TIMEOUT=300s`: `total=54 pass=16 fail=0 unverified=38` (5 name-key + 33 fixture-missing) rc0; SUMMARY/rc/counts consistent.
+- **Privacy (R17-05)**: `TOTAL 0 / SCANNED 514 / tracked=514 / skipped=0`; verdict **unverified** (`human_names off`, rc2) — binary/`skipped>0` must not be accepted by human-only UNVERIFIED.
+- **Portability literals**: scanned=379 literals=12 hits=0 rc0.
+- **Attack surface (R17-04)**: rows=25 tested=25 envs=44 rc0 (`--root` fully uses the audited root: policy/HEAD/table/`git show` + two-root regression); trustroot rc0 (`scan_roots` parameterized, R17-09).
 - **GateManifest** has 33 items and 10 check modules, `python3 -m tools.gate.manifest --check` → `MANIFEST-CHECK OK` rc0; declared set = executed set = CI set; the lock matches `HEAD`.
-- **CI**: run `53033899423` (headSha=`3b96ff5`): **6/6 completed success** (`portable` 3.10/3.11/3.12, `secrets`, `full`, `evidence`). gate-shadow run `53033899345` completed success. Code baseline `e368b9c` (281 commits over `6774267`), final main HEAD `3b96ff5` (docs-only, 282 commits, double-anchor).
-- **Quality**: `quality_checks.py --assert-debt` → `files=209 grandfathered=0 hard_fail=0`, `DEBT now=0 baseline=0`, rc0; no threshold changes or `noqa` used to buy green.
+- **CI (re-verified read-back)**: run `53148201030` (headSha=`85322a5`): **6/6 completed success** (`portable` 3.10/3.11/3.12, `secrets`, `full`, `evidence`); gate-shadow run `53148200981` completed success; branch protection 6 required contexts / strict / enforce admins / reviews=1 (still not the gate's enforce). Final main is what `git ls-remote` prints now: `HEAD`=`refs/heads/main`=`85322a5` (321 commits; with a docs-only D2 it would be 322/315, normal double-anchor).
+- **Quality**: `quality_checks.py --assert-debt` → `files=210 grandfathered=0 hard_fail=0` rc0; `DEBT now=0 baseline=0`; no threshold changes or `noqa` used to buy green.
 - **PR contract self-test**: `python3 tools/pr_gate_checks.py --selftest` → `ALL PASS` rc0; `ci_checks` 15/15 rc0.
 - **Attack-surface battery**: `python3 tests/generalization/attack_battery.py --tree . --gate` → rc0 (row counts not quoted this round).
 - **Baseline**: `docs/TEST_BASELINE.md` is generated by `gen_baseline.py`; **`gen_baseline.py --check` was not re-run this round (unverified)**; old row values are not quoted.
 - **Name hygiene**: `python3 tools/check_name_hygiene.py` fails closed rc2 without `GATE_NAME_ALIAS_KEY`; aliases are HMAC entries plus a canary; wrong/missing key gives rc2.
 - **Shadow artifact**: `gate_result.json` carries mode/head/anchor/counts/items; `rc=2` UNVERIFIED items are kept honestly, not folded into PASS; a successful shadow workflow is not a gate PASS and is reported separately.
+- **Old wrong numbers corrected**: the `e368b9c`/`3b96ff5` anchors and 512/53/48/107/209/37/32 are historical (iteration 16 and earlier); current figures are 514/54/49/124/210/38/33.
 
 Re-run (with `GATE_NAME_ALIAS_KEY`; without a key the name check fails closed rc2):
 
 ```bash
 git clone https://github.com/ohtokaah-sys/qing-plugins.git
 cd qing-plugins
-git checkout e368b9c18024713bb18936a36cb7857a4eabdce2  # code baseline; final main HEAD 3b96ff5 is docs-only
+git checkout 85322a57e7afbc921277a5e8df047dcbbeb63eb1  # code baseline A7; final main HEAD is whatever git ls-remote prints
 # export GATE_NAME_ALIAS_KEY in your local shell or CI secret (never in the repo)
 python3 -m tools.gate.manifest --check
 python3 tools/check_name_hygiene.py
@@ -98,7 +99,7 @@ We no longer accept "one single-session review said 0 P0/P1, so ship it". We use
 - Model failures, timeouts, and empty content are recorded as "no model opinion" and **do not count as pass**; model opinions are advisory and are verified locally.
 - Convergence rule: **no P0/P1; ambiguous P1/P2 counts as P1; proceed only when a majority of valid models says only P2 remains**. Each finding becomes a mutation fixture before the fix; after the fix, rerun and recheck.
 - The audit clone must be a **clean clone**; dangling objects/old refs in an old clone are not public history (this caused a false old-blob finding once, corrected by a clean clone).
-- Privacy is handled "as clean as possible": fixing HEAD is not enough; old digests/hints/merge authors in public history are handled too. The old repo is renamed to a private archive for the audit trail; after the new repo was rebuilt, commit identities are counted honestly (baseline `e368b9c` has 288 commits: 203 `ohtokaah-sys` (GitHub noreply commit email) + 83 `ohtok` (GitHub noreply commit email) + 2 `qing@local` (local evidence identity, declared in policy `allowed_emails`), declared in policy `allowed_emails`; no longer described as "all noreply"; count as printed by `git rev-list --count HEAD`).
+- Privacy is handled "as clean as possible": fixing HEAD is not enough; old digests/hints/merge authors in public history are handled too. The old repo is renamed to a private archive for the audit trail; after the new repo was rebuilt, commit identities are counted honestly (baseline A7 `85322a5` has 321 commits: 236 `ohtokaah-sys` + 83 `ohtok`, both with GitHub noreply commit email, + 2 `qing@local` (local evidence identity, declared in policy `allowed_emails`); no longer described as "all noreply"; count as printed by `git rev-list --count HEAD`).
 
 ### 4.1 Alignment with the Unified Audit Methodology v1.19 (iteration-13 pre-push baseline)
 
@@ -106,7 +107,7 @@ We no longer accept "one single-session review said 0 P0/P1, so ship it". We use
 - **Five gates for severity**: criterion holds, evidence grade sufficient (P0 requires E1), anchor verifiable, evidence sufficiency, no red-team objection (an objected P0 becomes "pending"). Unverified items are never written as verified.
 - **Three gate commands + rc semantics**: doc gate `doc_gate` rc=71, `g4_check` rc=72, `consistency_check` rc=73 (no collision with review items 1–12 rc); doc_gate passed for the qing markdown files this round.
 - **DQ-Gate G1–G6**: G1 metadata/layout, G2 terminology, G3 references, G4 projection alignment, G5 full-cell enumeration (manual), G6 merge ruling; G6 is a merge/summary (the DQ-Gate chapter), not a replacement for methodology sections 3.3 / 3.4 / 12.2 / 12.3; gate self-evidence is logged as command × config × result.
-- **Code mode and staleness**: code mode uses `page=C` + `loc=path:line`, fingerprint = commit sha, stale as soon as the commit changes; hence this article pins code baseline `e368b9c` as the numeric anchor (final main HEAD `3b96ff5` is docs-only, double-anchor).
+- **Code mode and staleness**: code mode uses `page=C` + `loc=path:line`, fingerprint = commit sha, stale as soon as the commit changes; hence this article pins code baseline A7 `85322a57e7afbc921277a5e8df047dcbbeb63eb1` (short `85322a5`) as the numeric anchor; final main HEAD is whatever `git ls-remote` prints now (currently the same `85322a5`; a docs-only commit on top of A7 would be the normal double-anchor).
 - **Iteration-13 T/P/S/C changes (all 14 P1 items of the pre-push audit closed)**: T (trust/anchor) explicit `--ci-trusted`/`GATE_CI_TRUSTED=1`, `GITHUB_ACTIONS` not trusted, full-fingerprint VALIDSIG, `anchor_provider` single anchor; P (policy) YAML-only fallback single source + `ci_entry --profile DIR` no longer misparsed as a policy name + kernel `policy_shape` compiled from the same source; S (scan surface) `kernel_shape_neutral` exemptions narrowed to token-level allowlist, docstring/dict keys fully scanned, test/selftest/fixture file exemptions kept, N0–N7 fixtures; C (contract closure) `ci_contract` expected set single-source derived + multiset closure, runner FAIL/UNVERIFIED classification, `ci.yml` full/evidence step `timeout-minutes: 35`; D (determinism) `tools/gate/timeouts.py` single constant table (`data_subject` outer 1260s = 7×120×1.5), top-level rc contract 0/1/2, process-group SIGKILL reaping; B3 fixture renamed `t13b3_yaml_only_selftest.py` and included in the full runner; B4 keyed `control_diff` adds a control-plane digest probe (policy/overlay/control-plane change → rc=2 `control-plane-change`); B7fix adds `KNOWN_LIMITS*.md` to the `is_neutral_doc` whitelist (unknown root .md files remain non-neutral).
 
 This is not "audit until nothing is found"; it is: **within the declared scope (shadow-only), known P0/P1 are cleared, every finding has evidence and a fixture, and remaining P2s/platform residuals are accounted for, then stop.**
@@ -132,7 +133,7 @@ This is not "audit until nothing is found"; it is: **within the declared scope (
 - **Still residual / not enabled**: enforcement not enabled; platform required `ci_contract` is itself candidate code (cannot self-prove), F01/F04/F06/F10 platform residuals; third-party 31 fixture-missing (unverified, disclosed).
 - **v1.22 pre-push**: P1-A/P1-B/P2 and this round's residuals (B7/B9/B10/B11/B13/B14/B8) fixed/closed.
 
-### 4.4 Iteration 16 (e368b9c, 281 commits; C1–C6 + P2 + CI fixes)
+### 4.4 Iteration 16 (e368b9c, 281 commits; C1–C6 + P2 + CI fixes) — history section (iteration-16 numbers; see §4.5 for final wording)
 
 - **C1 snapshot binding**: `snapshot-change` must bind `target_digest` exactly (iteration-16 snapshot digest `ca2dc789…`, W `4e3b6fd`); the iteration-15 digest-less snapshot record is invalid; base anchor must be 40-hex, not HEAD, strict ancestor.
 - **C2 empty shells and classification**: manifest discovery catches `BaseException`/`SystemExit` empty shells fail-closed; runner emits structured unverified (`fixture-missing` must not be swallowed by `name-key`); `ci_entry` outer step-level timeout + process-group reaping.
@@ -146,9 +147,27 @@ This is not "audit until nothing is found"; it is: **within the declared scope (
 - **Docs corrections**: SCANNED 512, quality 209/0, 205/207 removed, private handoff paths removed, `DSH_kaah`→`<workspace>`, old home-directory/history paths not rewritten and disclosed, B8 new wording.
 - **Residuals (disclosed)**: required `ci_contract` candidate code (F01/F04/F06/F10); enforcement not enabled / shadow-only; 32 fixture-missing; `ci_boundary` 107 not in the 53 runner; `TEST_BASELINE` not re-run; CI artifact bytes not read back; history contains `/home/<user>/<workspace>/...` and `/tmp/r15b11b/acme_tp` (not rewritten); no single machine-readable release-facts generator yet (still command-measured reconciliation, P2).
 
+### 4.5 Iteration 17 (A7 85322a5, 321 commits; R17-01…R17-09 + Fix3 + Fix4)
+
+- **R17-01 v1→v2 compatibility snapshot binding**: v1→v2 compatibility also requires an exact base-ledger `target_digest`; W `4a1cece` R17-snapshot digest `d13a454e…`, W2 `ca46ce3` R17-snapshot-fix3 digest `1e1fef01…`; anchor A6 `0a9346d` / A7 `85322a5`.
+- **R17-02 `os._exit(0)`/zero-output fail-closed**: registry discovery in an isolated subprocess; completion markers on all 19 plain authoritative steps (rc=0 without marker → unverified).
+- **R17-03 trusted CI path**: disables `GATE_ALLOW_NO_BASE_SNAPSHOT` and `--local-dev` (`ci_contract` inner layer + `ci_entry` filters `GATE_ALLOW`).
+- **R17-04 `attack_surface --root`**: policy/HEAD/table/`git show` all use the audited root + two-root regression.
+- **R17-05 privacy**: binary/`skipped>0` must not be accepted by human-only UNVERIFIED.
+- **R17-06 matrix budget**: default budget single source 300s (`TIMEOUT`) + SUMMARY/rc/count consistency.
+- **R17-07 profile guards**: derived from consumer declarations (`gate_selftests` moved out).
+- **R17-08 docs facts**: CI green / `--assert-debt` with baseline RC0, without RC1 / `GITHUB_ACTIONS` wording / fresh-clone prerequisite / counts.
+- **R17-09 trustroot**: `scan_roots` parameterized.
+- **Fix3**: `t12_5` test entry isolates ambient `GATE_CI_TRUSTED`. **Fix4**: completion markers on all plain authoritative steps.
+- **gitleaks not narrowed**: still a single-file path allowlist (P2 disclosed).
+- **Counts**: tracked 514; runner total=54 (53 selftests + aggregate); `54/49/0/5`; `t12_5` 124/124; `t16b1` 35/35; `t12fix4_anchor` 34/34; `r17b3` 16/16; `t7c2` 15/15; `t13b1` 46/46; `t13b3` 27/27; quality 210/0 rc0; manifest 33/10 OK; `ci_checks` 15/15; privacy TOTAL 0 / SCANNED 514 / tracked=514 / skipped=0 (verdict unverified, rc2); portability 379/12/0; attack_surface 25/25 envs 44; trustroot rc0; third-party matrix 54/16/0/38 rc0 (5 name-key + 33 fixture-missing).
+- **CI (re-verified)**: run `53148201030` (headSha A7) 6/6 completed success; shadow `53148200981` success; protection 6 contexts / strict / enforce / reviews=1.
+- **Residuals (disclosed)**: required `ci_contract` candidate code F01/F04/F06/F10; enforcement not enabled / shadow-only; 33 fixture-missing; `ci_boundary` 124 not in the 54 runner; `TEST_BASELINE` not re-run; CI artifact bytes not read back; history `/home/<user>/<workspace>/...` and `/tmp/r15b11b/acme_tp` not rewritten; no single machine-readable release-facts yet (P2); gitleaks single-file path allowlist (P2).
+- **Old wrong numbers corrected**: `e368b9c`/`3b96ff5` and 512/53/48/107/209/37/32 are historical; current 514/54/49/124/210/38/33.
+
 ## 5. Limitations and things not proven
 
-- **Enforcement is not enabled**; F01 same-name required-check spoofing, F04 candidate-editable required contexts, F06 solo-owner window, and F10 first-push platform behavior remain residuals. "Shadow green" does not mean "a merge is blocked by the gate". Iteration-16 residuals are in §4.4 (required `ci_contract` candidate code, 32 fixture-missing, `ci_boundary` 107 not in the 53 runner, `TEST_BASELINE` not re-run, CI artifact bytes not read back, history contains `/home/<user>/<workspace>/...` and `/tmp/r15b11b/acme_tp` (not rewritten), no machine-readable release-facts generator (P2)).
+- **Enforcement is not enabled**; F01 same-name required-check spoofing, F04 candidate-editable required contexts, F06 solo-owner window, and F10 first-push platform behavior remain residuals. "Shadow green" does not mean "a merge is blocked by the gate". Iteration-17 residuals are in §4.5 (required `ci_contract` candidate code, 33 fixture-missing, `ci_boundary` 124 not in the 54 runner, `TEST_BASELINE` not re-run, CI artifact bytes not read back, history contains `/home/<user>/<workspace>/...` and `/tmp/r15b11b/acme_tp` (not rewritten), no machine-readable release-facts generator (P2), gitleaks single-file path allowlist (P2)).
 - We do not claim "any repository/any language": beyond Python plus a minimal shell adapter, JS/Go etc. return `UNVERIFIED(no-adapter-for:)`; only cells actually measured in the portability matrix are marked tested.
 - The name-hygiene key lives in CI secret/local env; a public fork PR without the secret makes the check fail-closed (UNVERIFIED); such UNVERIFIED is not PASS.
 - When the shadow workflow and CI start concurrently, external contexts can be UNVERIFIED due to a race; that is known shadow semantics, not folded into pass.
@@ -158,6 +177,6 @@ This is not "audit until nothing is found"; it is: **within the declared scope (
 
 ## References
 
-- Repository: <https://github.com/ohtokaah-sys/qing-plugins> (this article corresponds to code baseline commit `e368b9c18024713bb18936a36cb7857a4eabdce2`; final main HEAD `3b96ff5b3b7a3dda506ebeb62f81ee88c11b6fb4`, docs-only)
+- Repository: <https://github.com/ohtokaah-sys/qing-plugins> (this article corresponds to code baseline commit `85322a57e7afbc921277a5e8df047dcbbeb63eb1` (A7); final main HEAD is whatever `git ls-remote` prints now, currently the same `85322a5`)
 - The working tree is clean; historical commits once contained old home-directory literals, not rewritten, and disclosed in KNOWN_LIMITS.
 - Related upstream catalog PR (public): <https://github.com/NousResearch/hermes-agent/pull/173487>
